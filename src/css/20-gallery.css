@@ -1,0 +1,45 @@
+/* Homepage gallery ([data-gallery]). Carousel: transform-driven once 50-gallery.js runs (native scroll without JS). */
+.gallery_viewport::-webkit-scrollbar { display: none; }
+[data-gallery-ready] .gallery_viewport { overflow: hidden; scroll-snap-type: none; padding-left: 0; padding-right: 0; touch-action: pan-y; }
+[data-gallery-ready] .gallery_track { position: relative; transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform; }
+[data-gallery-ready] .gallery_card:not(.is-active) { opacity: 0.55; cursor: pointer; }
+[data-gallery-snap] .gallery_track, [data-gallery-snap] .gallery_card { transition: none !important; }
+.gallery_dot { appearance: none; border: 0; background: none; cursor: pointer; line-height: 0; }
+.gallery_dot > span { display: block; position: relative; overflow: hidden; border-radius: 999px; }
+.gallery_dot > span > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; }
+/* Play button icon per state (data-state set by the script): pause while playing, play when paused, replay at the end */
+.gallery_play .gallery_icon-play, .gallery_play .gallery_icon-replay { display: none; }
+.gallery_play[data-state="paused"] .gallery_icon-pause, .gallery_play[data-state="ended"] .gallery_icon-pause { display: none; }
+.gallery_play[data-state="paused"] .gallery_icon-play, .gallery_play[data-state="ended"] .gallery_icon-replay { display: block; }
+
+/* Gallery nav (Apple "All Access Pass" style): glass pill of dots + round play button, sticky at the
+   viewport bottom while the gallery is on screen. Pill colours follow the nearest .theme-light / .theme-dark ancestor. */
+.theme-light { --gnav-bg: rgb(232 232 237 / 70%); --gnav-glow: rgb(0 0 0 / 11%); --gnav-dot: rgb(29 29 31 / 42%); --gnav-dot-hover: rgb(29 29 31 / 70%); --gnav-track: rgb(29 29 31 / 18%); --gnav-ink: #1d1d1f; }
+.theme-dark { --gnav-bg: rgb(66 66 69 / 70%); --gnav-glow: rgb(232 232 237 / 11%); --gnav-dot: rgb(255 255 255 / 42%); --gnav-dot-hover: rgb(255 255 255 / 70%); --gnav-track: rgb(255 255 255 / 22%); --gnav-ink: #f5f5f7; }
+/* clip, not hidden: hidden makes the section a scroll container and sticky stops working */
+[data-gallery] { overflow: clip; }
+[data-gallery] [data-gallery-ui] { position: sticky; bottom: 30px; z-index: 5; gap: 14px; pointer-events: none; }
+[data-gallery] [data-gallery-dots], [data-gallery] [data-gallery-play] {
+  pointer-events: auto; min-height: 56px; border-radius: 32px;
+  background-color: var(--gnav-bg); box-shadow: inset 0 0 1px var(--gnav-glow);
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  transition: background-color 250ms linear;
+}
+[data-gallery] [data-gallery-dots] { gap: 0; padding: 0 16px; }
+[data-gallery] [data-gallery-play] { width: 56px; height: 56px; flex: 0 0 56px; color: var(--gnav-ink); }
+/* Intro ring (Apple's colour-picker contour, in magenta): --ring / --ring-a / --tint are driven by the script below */
+[data-gallery] [data-gallery-play] {
+  background-image: linear-gradient(rgb(255 0 155 / calc(var(--tint, 0) * 20%)), rgb(255 0 155 / calc(var(--tint, 0) * 20%)));
+  box-shadow: inset 0 0 1px var(--gnav-glow), 0 0 0 var(--ring, 0px) rgb(255 0 155 / var(--ring-a, 1));
+}
+[data-gallery] .gallery_dot { padding: 0 8px; height: 56px; }
+[data-gallery] .gallery_dot > span { width: 8px; height: 8px; background-color: var(--gnav-dot); transition: width 400ms cubic-bezier(.33, 0, .67, 1), background-color 250ms linear; }
+[data-gallery] .gallery_dot:hover > span { background-color: var(--gnav-dot-hover); }
+[data-gallery] .gallery_dot[aria-current="true"] > span { width: 48px; background-color: var(--gnav-track); }
+[data-gallery] .gallery_dot > span > i { background-color: var(--gnav-ink); }
+[data-gallery] .gallery_dot:focus-visible, [data-gallery] [data-gallery-play]:focus-visible { outline: 2px solid var(--_theme---focus-ring); outline-offset: 2px; }
+@media (max-width: 734px) {
+  [data-gallery] [data-gallery-dots] { padding: 0 12px; }
+  [data-gallery] .gallery_dot { padding: 0 5px; }
+  [data-gallery] .gallery_dot[aria-current="true"] > span { width: 32px; }
+}

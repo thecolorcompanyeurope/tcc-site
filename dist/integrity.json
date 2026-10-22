@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "js": {
+    "file": "dist/tcc.js",
+    "bytes": 74583,
+    "sri": "sha384-uiEW0noCxurCids3IxazPBvQklVN1OEtnfCkztBrYTwilYNWmxgClEr02Yy+tvSO"
+  },
+  "css": {
+    "file": "dist/tcc.css",
+    "bytes": 29337,
+    "sri": "sha384-bIHY2wakNtGyOQQf8XEILZdLmgxiszxS7BU5XYm+kETx99UNsduknyvh8AugkND6"
+  }
+}
