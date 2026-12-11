@@ -1,0 +1,72 @@
+/* Printer finder ([data-pf-app]): markup is built by 90-printer-finder.js. Colours follow the section theme (Theme variables). */
+[data-pf-app] { --pf-line: var(--_theme---border--default); color: var(--_theme---text--primary); font-family: var(--font--body); text-align: left; }
+[data-pf-app] *, [data-pf-app] *::before, [data-pf-app] *::after { box-sizing: border-box; }
+[data-pf-app] button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+[data-pf-app] :focus-visible { outline: 2px solid var(--_theme---focus-ring); outline-offset: 3px; }
+.pf_head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.pf_eyebrow { font-family: var(--font--mono); font-size: var(--type--eyebrow); letter-spacing: .14em; text-transform: uppercase; font-weight: 500; color: var(--_theme---text--accent); }
+.pf_eyebrow.is-muted { color: var(--_theme---text--tertiary); }
+.pf_steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; list-style: none; margin: 0 0 clamp(32px, 4vw, 48px); padding: 0; }
+.pf_step { border-top: 2px solid var(--pf-line); padding-top: 10px; font-family: var(--font--mono); font-size: var(--type--micro); letter-spacing: .16em; text-transform: uppercase; color: var(--_theme---text--tertiary); transition: border-color .4s var(--ease-tcc), color .4s ease; }
+.pf_step.is-on { border-color: var(--color--magenta); color: var(--_theme---text--primary); }
+.pf_title { margin: 0; font-size: clamp(26px, 3vw, 40px); line-height: 1.08; letter-spacing: -.02em; font-weight: 600; outline: none; }
+.pf_lead { margin: 12px 0 28px; max-width: 70ch; font-size: var(--type--medium); line-height: 1.5; color: var(--_theme---text--secondary); }
+.pf_small { margin: 20px 0 0; max-width: 70ch; font-size: var(--type--small); line-height: 1.5; color: var(--_theme---text--tertiary); }
+.pf_muted { color: var(--_theme---text--tertiary); font-size: var(--type--small); font-weight: 400; }
+.pf_options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+[data-pf-app] .pf_option { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 16px 18px; border: 1px solid var(--_theme---border--strong); border-radius: var(--radius--large); background-color: var(--_theme---background--tertiary); transition: border-color .25s ease, background-color .25s ease, transform .4s var(--ease-tcc); }
+.pf_option-text { display: flex; flex-direction: column; gap: 4px; }
+.pf_option-title { font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.pf_option-sub { font-size: var(--type--small); line-height: 1.4; color: var(--_theme---text--secondary); }
+.pf_option-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--_theme---border--strong); transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
+[data-pf-app] .pf_option[aria-pressed="true"] { border-color: var(--color--magenta); box-shadow: inset 0 0 0 1px var(--color--magenta); }
+.pf_option[aria-pressed="true"] .pf_option-dot { border-color: var(--color--magenta); background-color: var(--color--magenta); box-shadow: inset 0 0 0 4px var(--_theme---background--tertiary); }
+@media (hover: hover) { [data-pf-app] .pf_option:hover { border-color: var(--_theme---text--primary); } }
+.pf_fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; max-width: 760px; }
+.pf_field { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.pf_label { font-size: var(--type--small); font-weight: 500; color: var(--_theme---text--secondary); }
+.pf_input { width: 100%; min-height: 48px; margin: 0; padding: 12px 14px; font: inherit; font-size: 16px; line-height: 1.4; color: var(--_theme---text--primary); background-color: var(--_theme---background--primary); border: 1px solid var(--_theme---border--strong); border-radius: var(--radius--medium); }
+.pf_note { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; margin: 0 0 24px; border-radius: var(--radius--large); background-color: var(--_theme---background--secondary); border: 1px solid var(--pf-line); }
+.pf_figure { font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.pf_results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.pf_card { display: flex; flex-direction: column; gap: 14px; padding: 22px; border: 1px solid var(--_theme---border--strong); border-radius: var(--radius--xlarge); background-color: var(--_theme---background--tertiary); }
+.pf_card.is-first { border-color: var(--color--magenta); }
+.pf_card-title { margin: 0; font-size: clamp(19px, 1.8vw, 24px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.pf_card-figure { display: flex; flex-direction: column; gap: 2px; }
+.pf_specs { margin: 0; display: flex; flex-direction: column; border-top: 1px solid var(--pf-line); }
+.pf_specs > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--pf-line); font-size: var(--type--small); line-height: 1.4; }
+.pf_specs dt { color: var(--_theme---text--tertiary); }
+.pf_specs dd { margin: 0; }
+.pf_warn { margin: 0; font-size: var(--type--small); line-height: 1.45; color: var(--_theme---status--warning); }
+.pf_card-link { margin-top: auto; font-weight: 500; text-decoration: none; color: var(--_theme---text--accent); }
+@media (hover: hover) { .pf_card-link:hover { text-decoration: underline; text-underline-offset: 4px; } }
+[data-pf-app] .pf_link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type--small); font-weight: 500; color: var(--_theme---text--secondary); text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) { [data-pf-app] .pf_link:hover { color: var(--_theme---text--accent); } }
+.pf_more { display: flex; justify-content: center; margin-top: 16px; }
+.pf_alert { margin: 12px 0 0; min-height: 1em; font-size: var(--type--small); color: var(--_theme---status--danger); }
+.pf_alert:empty { margin: 0; }
+.pf_foot, .pf_actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.pf_foot { margin-top: clamp(28px, 3vw, 40px); padding-top: 20px; border-top: 1px solid var(--pf-line); }
+.pf_actions { justify-content: flex-start; margin-top: 28px; }
+/* Button: the site's .button look (dark block, fill travels across on hover) without its Designer class */
+[data-pf-app] .pf_button { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 52px; padding: 6px; border-radius: var(--radius--button); background-color: var(--color--ink-2); color: var(--color--white); font-size: 16px; font-weight: 500; line-height: 1.2; text-decoration: none; transition: transform .2s ease, opacity .2s ease; }
+.pf_button-fill { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: 40px; max-width: calc(100% - 12px); border-radius: 7px; background-color: var(--color--white); transition: width .62s var(--ease-tcc); }
+.pf_button-fill::after { content: "→"; position: absolute; left: 0; top: 50%; width: 40px; transform: translateY(-50%); text-align: center; color: var(--color--ink-2); }
+.pf_button-label { position: relative; z-index: 2; white-space: nowrap; padding: 0 20px 0 52px; transition: color .42s var(--ease-tcc); }
+@media (hover: hover) {
+  [data-pf-app] .pf_button:hover .pf_button-fill { width: 100%; }
+  [data-pf-app] .pf_button:hover .pf_button-label { color: var(--color--ink-2); }
+}
+[data-pf-app] .pf_button:active { transform: scale(.98); }
+[data-pf-app] .pf_button:disabled { opacity: .4; cursor: default; }
+[data-pf-app] .pf_button:disabled .pf_button-fill { width: 40px; }
+[data-pf-app] .pf_button:disabled .pf_button-label { color: var(--color--white); }
+.pf_debug { margin: 0 0 24px; padding: 16px; border: 1px dashed var(--_theme---border--strong); border-radius: var(--radius--medium); font: 13px/1.6 var(--font--mono); }
+.pf_debug .is-error { color: var(--_theme---status--danger); }
+@media (max-width: 767px) {
+  .pf_fields { grid-template-columns: 1fr; }
+  .pf_steps { gap: 4px; }
+  .pf_step { font-size: 0; padding-top: 0; }
+  .pf_specs > div { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { [data-pf-app] * { transition: none !important; } }

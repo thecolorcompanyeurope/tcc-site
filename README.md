@@ -10,6 +10,7 @@ Webflow loads one CSS file and one JS file from jsDelivr, pinned to a release ta
 | `src/css/10-site.css` | Site-wide CSS the Designer cannot express (hover child selectors, modal sequence, blog prose, Lenis, reduced motion) |
 | `src/css/20-gallery.css` | Homepage gallery carousel + Apple-style glass nav (`[data-gallery]`) |
 | `src/css/30-rec-modal-close.css` | Modal × under the panel, glass circle + magenta ring (only modals whose × sits outside `.rec_modal-top`) |
+| `src/css/60-printer-finder.css` | Printer finder questionnaire on /dobor-drukarki (`[data-pf-app]`), themed with Theme variables |
 | `src/css/40-lightbox.css` | Lightbox day/night scene on /marki/hanzer (`[data-lb]`): colours, light, 3D layers, badges, legend, all driven by `--n`/`--x` |
 | `src/js/10-core.js` | Click guard (must register before Lenis), CMS card links (`data-cms-slug`/`data-cms-base`), recommendation modals (`data-rec-*`), line-grid spark (`data-wire`) |
 | `src/js/20-page-modules.js` | Blog dates, Fedar DTF bars (`data-dtf-path`), marker reveal (`data-marker-reveal`), blog list (`data-blog*`), blog post TOC/FAQ/related (`data-post-*`, `data-toc*`, `data-related*`) |
@@ -17,6 +18,7 @@ Webflow loads one CSS file and one JS file from jsDelivr, pinned to a release ta
 | `src/js/40-site.js` | Mega nav (`data-menu-wrap`…), logo slider, copy email, year, scroll reveal (GSAP), Lenis init, odometer (`data-count*`), timeline, contact topic/form, Marki finder (`data-finder*`), section nav (`data-subnav*`) |
 | `src/js/50-gallery.js` | Homepage gallery: one-pass autoplay, end state + replay, nav pop-in with ring (GSAP + ScrollTrigger) |
 | `src/js/60-rec-modal-close.js` | Delayed pop-in of the modal × with the magenta ring (GSAP) |
+| `src/js/90-printer-finder.js` | Printer finder: 5-step questionnaire ranking printers from a hidden Drukarki list (`[data-pf-item]` rows, `[data-pf="field"]` Text Blocks, `[data-pf-base]`); `?pfdebug=1` shows parsing |
 | `src/js/70-lightbox.js` | Lightbox day/night: pinned scroll scene 08:00→22:00 + exploded layers, switch, clock (`data-lb*`, GSAP + ScrollTrigger) |
 
 Files are joined in name order. Every module returns early when its `data-*` hook is absent. Hooks are `data-*` attributes only; never select by class.
