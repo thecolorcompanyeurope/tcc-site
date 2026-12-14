@@ -25,45 +25,31 @@
     });
   }
 
-  /* Highlight marker reveal (Osmo, GSAP-free): one bar per rendered line, measured from the text's line boxes, so the title keeps its markup.
-     data-marker-stagger sets the delay between lines in ms. Bars are removed once they have played. */
+  /* Title reveal (GSAP SplitText, replaced the Osmo marker bars in v1.5.0): words rise out of a per-line mask, staggered across the title.
+     Hook stays data-marker-reveal (and html.js-marker from the head hides titles before first paint). autoSplit re-splits on font load and
+     width changes, so nothing waits on document.fonts or measures on resize. Plays once, when the title enters the viewport. */
   function initMarker() {
     var els = document.querySelectorAll('[data-marker-reveal]');
     if (!els.length) return;
+    if (reduced || !window.gsap || !window.SplitText || !window.ScrollTrigger) {
+      els.forEach(function (el) { el.classList.add('is-title-ready'); });
+      return;
+    }
+    gsap.registerPlugin(SplitText, ScrollTrigger);
     els.forEach(function (el) {
-      if (reduced) { el.classList.add('is-marker-ready'); return; }
-      var stagger = parseFloat(el.getAttribute('data-marker-stagger')) || 100, bars = [], played = false;
-      function build() {
-        bars.forEach(function (b) { b.remove(); });
-        var r = document.createRange(); r.selectNodeContents(el);
-        var box = el.getBoundingClientRect(), pad = parseFloat(getComputedStyle(el).fontSize) * 0.055, lines = [];
-        [].forEach.call(r.getClientRects(), function (c) {
-          if (c.width < 1) return;
-          var l = lines.filter(function (x) { return Math.abs(x.top - c.top) < c.height / 2; })[0];
-          if (l) { l.left = Math.min(l.left, c.left); l.right = Math.max(l.right, c.right); l.top = Math.min(l.top, c.top); l.bottom = Math.max(l.bottom, c.bottom); }
-          else lines.push({ left: c.left, right: c.right, top: c.top, bottom: c.bottom });
-        });
-        lines.sort(function (a, b) { return a.top - b.top; });
-        bars = lines.map(function (l) {
-          var b = document.createElement('span');
-          b.className = 'marker-bar'; b.setAttribute('aria-hidden', 'true');
-          b.style.cssText = 'left:' + (l.left - box.left) + 'px;top:' + (l.top - box.top - pad) + 'px;width:' + (l.right - l.left) + 'px;height:' + (l.bottom - l.top + pad * 2) + 'px';
-          el.appendChild(b);
-          return b;
-        });
-      }
-      function play() {
-        played = true;
-        bars.forEach(function (b, i) { setTimeout(function () { b.classList.add('is-off'); }, i * stagger); });
-        setTimeout(function () { bars.forEach(function (b) { b.remove(); }); }, bars.length * stagger + 900);
-      }
-      var start = function () {
-        build();
-        el.classList.add('is-marker-ready');
-        window.addEventListener('resize', function () { if (!played) build(); });
-        onView(el, function () { requestAnimationFrame(function () { requestAnimationFrame(play); }); }, { rootMargin: '0px 0px -10% 0px' });
-      };
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+      var tween, entered = false;
+      SplitText.create(el, {
+        type: 'lines,words', mask: 'lines', linesClass: 'title-line', wordsClass: 'title-word', autoSplit: true,
+        onSplit: function (self) {
+          tween = gsap.fromTo(self.words, { yPercent: 110 }, {
+            yPercent: 0, duration: 0.9, ease: 'expo.out', paused: !entered,
+            stagger: Math.min(0.06, 0.6 / Math.max(self.words.length - 1, 1))
+          });
+          el.classList.add('is-title-ready');
+          return tween;
+        }
+      });
+      ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: function () { entered = true; if (tween) tween.play(); } });
     });
   }
 

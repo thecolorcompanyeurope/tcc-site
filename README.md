@@ -13,7 +13,7 @@ Webflow loads one CSS file and one JS file from jsDelivr, pinned to a release ta
 | `src/css/60-printer-finder.css` | Printer finder on /dobor-drukarki (`[data-pf-app]`): dropdown form, top-pick card, image cards; themed with Theme variables |
 | `src/css/40-lightbox.css` | Lightbox day/night scene on /marki/hanzer (`[data-lb]`): colours, light, 3D layers, badges, legend, all driven by `--n`/`--x` |
 | `src/js/10-core.js` | Click guard (must register before Lenis), CMS card links (`data-cms-slug`/`data-cms-base`), recommendation modals (`data-rec-*`), line-grid spark (`data-wire`) |
-| `src/js/20-page-modules.js` | Blog dates, Fedar DTF bars (`data-dtf-path`), marker reveal (`data-marker-reveal`), blog list (`data-blog*`), blog post TOC/FAQ/related (`data-post-*`, `data-toc*`, `data-related*`) |
+| `src/js/20-page-modules.js` | Blog dates, Fedar DTF bars (`data-dtf-path`), title reveal, GSAP SplitText stagger (`data-marker-reveal`), blog list (`data-blog*`), blog post TOC/FAQ/related (`data-post-*`, `data-toc*`, `data-related*`) |
 | `src/js/30-lenis.min.js` | Lenis 1.3.11 (MIT, darkroomengineering), vendored |
 | `src/js/40-site.js` | Mega nav (`data-menu-wrap`…), logo slider, copy email, year, scroll reveal (GSAP), Lenis init, odometer (`data-count*`), timeline, contact topic/form, Marki finder (`data-finder*`), section nav (`data-subnav*`) |
 | `src/js/50-gallery.js` | Homepage gallery: one-pass autoplay, end state + replay, nav pop-in with ring (GSAP + ScrollTrigger) |
@@ -25,7 +25,7 @@ Files are joined in name order. Every module returns early when its `data-*` hoo
 
 ## What stays inline in Webflow
 
-- **Site head:** the CSS `<link>`, a `preload` for the JS, and one line that adds `html.js-marker` before first paint (the marker titles hide until revealed).
+- **Site head:** the CSS `<link>`, a `preload` for the JS, and one line that adds `html.js-marker` before first paint (titles hide until the GSAP title reveal splits them).
 - **Site footer:** the `<script src>` tag. It comes after Webflow's GSAP tags, so `window.gsap` and `ScrollTrigger` exist when the bundle runs.
 - **Registered scripts** (consent, GA, Brevo, lead tracking, video facade…) are not part of this repo yet.
 

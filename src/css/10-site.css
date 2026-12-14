@@ -151,13 +151,12 @@ html.is-modal-open { overflow: hidden; }
 [data-dtf-ready] > :nth-child(2) .dtf-step_bar-fill { transition-delay: 0.15s; }
 [data-dtf-ready] > :nth-child(3) .dtf-step_bar-fill { transition-delay: 0.3s; }
 
-/* Highlight marker reveal (design: marker.js, Osmo): a magenta bar covers each line of the title and shrinks away to the right.
-   .js-marker is set in the head script (not under reduced motion); the failsafe shows the title if the script never runs. */
-[data-marker-reveal] { position: relative; }
-.js-marker [data-marker-reveal]:not(.is-marker-ready) { visibility: hidden; animation: marker-failsafe 0s linear 2.5s forwards; }
+/* Title reveal (GSAP SplitText, 20-page-modules.js): .js-marker is set in the head script (not under reduced motion) and hides titles
+   until they are split; the failsafe shows the title if the script never runs. The mask is padded so descenders and Polish accents aren't clipped. */
+.js-marker [data-marker-reveal]:not(.is-title-ready) { visibility: hidden; animation: marker-failsafe 0s linear 1.5s forwards; }
 @keyframes marker-failsafe { to { visibility: visible; } }
-.marker-bar { position: absolute; z-index: 1; pointer-events: none; background-color: #ff009b; transform-origin: right center; transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1); }
-.marker-bar.is-off { transform: scaleX(0); }
+[data-marker-reveal] .title-line-mask { padding-block: 0.12em; margin-block: -0.12em; }
+[data-marker-reveal] .title-word { will-change: transform; }
 
 /* Blog listing: hover states and progressive "show more" */
 @media (hover: hover) {
