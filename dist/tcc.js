@@ -1,4 +1,4 @@
-/*! TCC site bundle v1.3.0, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
+/*! TCC site bundle v1.4.0, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
 
 /* ---- src/js/10-core.js ---- */
 /* Click guard: registered before Lenis, so it runs first on window. A click a module already handled
@@ -1225,11 +1225,13 @@ document.addEventListener('DOMContentLoaded', function () {
 })();;
 
 /* ---- src/js/90-printer-finder.js ---- */
-/* Printer finder (Dobór drukarki): a 5-step questionnaire on [data-pf-app] that ranks printers from a hidden CMS list.
+/* Printer finder (Dobór drukarki): a one-screen form of dropdowns on [data-pf-app] that ranks printers from a hidden CMS list,
+   then shows the strongest candidate large and the other suitable printers as image cards.
    Data contract: each [data-pf-item] (the Collection Item) holds Text Blocks [data-pf="name|slug|width|technology|type|ink|media|max|
    mode-1|speed-1|mode-2|speed-2|mode-3|speed-3|fix"] bound to the Drukarki fields; [data-pf-base] (default /drukarki/) builds item links.
    Optional [data-pf="double"] shown only when Double-sided is on; otherwise "dwustronn" in Printer Type marks double-sided machines.
-   ?pfdebug=1 prints how every row was parsed. Speeds are catalogue print speeds, not net throughput. */
+   Optional [data-pf="image"] (an Image bound to the main image); without it the render image ([data-pf-render] or .pd-render_image)
+   is read from the printer's own page and cached for the session. ?pfdebug=1 prints how every row was parsed. Speeds are catalogue print speeds, not net throughput. */
 (function () {
   var app = document.querySelector('[data-pf-app]');
   if (!app) return;
@@ -1259,11 +1261,9 @@ document.addEventListener('DOMContentLoaded', function () {
     auto: ['Pomóż mi wybrać', 'Pokażemy wszystkie pasujące technologie.'],
     review: ['Potrzebuję konsultacji', 'Materiał lub wykończenie wymaga sprawdzenia.']
   };
-  var STEPS = ['Materiał', 'Zastosowanie', 'Technologia', 'Parametry', 'Produkcja'];
-  var FIELDS = ['mat', 'job', 'tech'];
   var CONTACT = '/kontakt?temat=inzynier';
   var MAIL = 'biuro@thecolorcompany.pl';
-  var SHOW = 3;
+  var SHOW = 6; /* other suitable printers shown before "Pokaż wszystkie" */
 
   function routes(a) {
     if ((JOBS[a.mat] || []).indexOf(a.job) < 0) return [];
@@ -1357,7 +1357,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     if (!modes.length) return fail('Brak pary tryb + prędkość z jednostką');
     if (modes.some(function (x) { return x.unit !== modes[0].unit; })) return fail('Różne jednostki w trybach');
-    return { n: n, ws: ws, url: url, rs: rs, ms: ms, modes: modes, unit: modes[0].unit, warn: warn, fix: read('fix') };
+    var im = row.querySelector('[data-pf="image"]'), img = im ? (im.currentSrc || im.getAttribute('src') || '') : '';
+    return { n: n, ws: ws, url: url, rs: rs, ms: ms, modes: modes, unit: modes[0].unit, warn: warn, fix: read('fix'), img: /placeholder/.test(img) ? '' : img };
   }
 
   var raw = Array.prototype.map.call(document.querySelectorAll('[data-pf-item]'), adapt);
@@ -1380,12 +1381,13 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ---- matching ---- */
-  function defaults() { return { unit: 'm2', hours: '8', pass: 'any', margin: '0', current: '', target: '', width: '', mat: '', job: '', tech: '' }; }
-  var a = defaults(), step = 0, showAll = false;
+  function defaults() { return { unit: 'm2', hours: '8', pass: 'any', margin: '20', target: '', width: '', mat: '', job: '', tech: '' }; }
+  var a = defaults(), shown = false, showAll = false, cur = [];
 
+  function isReview() { return a.mat === 'other' || a.job === 'review' || a.tech === 'review'; }
   function match(a) {
     var width = num(a.width), hours = num(a.hours);
-    var goal = Math.max(num(a.target), num(a.current || 0));
+    var goal = num(a.target);
     var rate = goal / hours * (1 + num(a.margin) / 100);
     var area = rate * (a.unit === 'mb' ? width / 1000 : 1);
     var rs = routes(a).filter(function (x) { return a.tech === 'auto' || x === a.tech; });
@@ -1406,157 +1408,305 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!best) return;
       list.push({ r: r, w: w, choices: choices, best: best, needed: needed, ratio: best.v / needed });
     });
+    /* closest fit first: enough speed with the least surplus, then the narrower machine */
     list.sort(function (x, y) { return x.ratio - y.ratio || x.w - y.w || x.r.n.localeCompare(y.r.n); });
     return { rate: rate, area: area, goal: goal, list: list, compatible: compatible, wide: wide, known: known };
   }
 
+  /* ---- images: bound [data-pf="image"] first, else the render image from the printer's own page ---- */
+  var IMG_KEY = 'tcc-pf-img-v1', imgStore = {}, imgJobs = {};
+  try { imgStore = JSON.parse(sessionStorage.getItem(IMG_KEY) || '{}'); } catch (e) { imgStore = {}; }
+  function getImg(r) {
+    if (r.img) return Promise.resolve({ src: r.img, srcset: '' });
+    if (imgStore[r.url]) return Promise.resolve(imgStore[r.url]);
+    if (!imgJobs[r.url]) imgJobs[r.url] = fetch(r.url, { credentials: 'same-origin' }).then(function (res) { return res.ok ? res.text() : ''; }).then(function (t) {
+      var d = new DOMParser().parseFromString(t, 'text/html');
+      var im = d.querySelector('img[data-pf-render], [data-pf-render] img, img.pd-render_image');
+      var out = { src: im ? im.getAttribute('src') || '' : '', srcset: im ? im.getAttribute('srcset') || '' : '' };
+      if (out.src) { imgStore[r.url] = out; try { sessionStorage.setItem(IMG_KEY, JSON.stringify(imgStore)); } catch (e) {} }
+      return out;
+    }).catch(function () { return { src: '', srcset: '' }; });
+    return imgJobs[r.url];
+  }
+  function fillImages(root) {
+    root.querySelectorAll('[data-pf-img]').forEach(function (box) {
+      var r = cur[Number(box.getAttribute('data-pf-img'))];
+      if (!r) return;
+      getImg(r).then(function (im) {
+        if (!box.isConnected) return;
+        if (!im.src) { box.classList.add('is-empty'); return; }
+        var img = new Image();
+        img.alt = r.n; img.decoding = 'async';
+        if (im.srcset) { img.srcset = im.srcset; img.sizes = box.classList.contains('is-large') ? '(max-width: 767px) 90vw, 520px' : '(max-width: 767px) 90vw, 340px'; }
+        img.src = im.src;
+        img.onload = function () { box.classList.add('is-loaded'); };
+        img.onerror = function () { box.classList.add('is-empty'); };
+        box.appendChild(img);
+      });
+    });
+  }
+
   /* ---- view ---- */
   function unitLabel() { return a.unit === 'mb' ? 'mb' : 'm²'; }
-  function heading(t, d) { return '<h2 class="pf_title" tabindex="-1">' + t + '</h2><p class="pf_lead">' + d + '</p>'; }
-  function btn(act, label, cls) { return '<button type="button" class="' + (cls || 'pf_link') + '" data-pf-act="' + act + '">' + label + '</button>'; }
-  function cta(act, label) { return '<button type="button" class="pf_button" data-pf-act="' + act + '"><span class="pf_button-fill"></span><span class="pf_button-label">' + label + '</span></button>'; }
-  function options(dict, keys, field) {
-    return '<div class="pf_options">' + keys.map(function (k) {
-      var t = dict[k], title = typeof t === 'string' ? t : t[0], sub = typeof t === 'string' ? '' : t[1];
-      return '<button type="button" class="pf_option" data-pf-key="' + k + '" aria-pressed="' + (a[field] === k) + '"><span class="pf_option-text"><span class="pf_option-title">' + title + '</span>' + (sub ? '<span class="pf_option-sub">' + sub + '</span>' : '') + '</span><span class="pf_option-dot" aria-hidden="true"></span></button>';
-    }).join('') + '</div>';
+  function title(t) { return typeof t === 'string' ? t : t[0]; }
+  function sub(t) { return typeof t === 'string' ? '' : t[1]; }
+  function brand(n) { var m = n.match(/^(atexco|dgi|fedar|hanzer)/i); return m ? (m[1].length === 3 ? m[1].toUpperCase() : m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase()) : ''; }
+  function cta(act, label, href) {
+    var inner = '<span class="pf_button-fill"></span><span class="pf_button-label">' + label + '</span>';
+    return href ? '<a class="pf_button" href="' + esc(href) + '">' + inner + '</a>' : '<button type="' + (act === 'go' ? 'submit' : 'button') + '" class="pf_button" data-pf-act="' + act + '">' + inner + '</button>';
   }
-  function input(k, label, ph) {
-    return '<label class="pf_field"><span class="pf_label">' + label + '</span><input class="pf_input" autocomplete="off" inputmode="decimal" maxlength="10" name="' + k + '" value="' + esc(a[k]) + '" placeholder="' + ph + '"></label>';
+  function passOpts() {
+    var o = { any: ['Dobierz automatycznie', 'Najwolniejszy tryb, który wystarcza (bez 1-pass)'] };
+    [1, 2, 3, 4, 6, 8].forEach(function (n) { o[n + '-pass'] = n + '-pass'; });
+    if (routes(a).some(function (x) { return ['pig', 'react', 'disp', 'acid'].indexOf(x) > -1; })) o['single-pass'] = ['Single Pass', 'Linia przemysłowa'];
+    return o;
   }
-  function select(k, label, opts) {
-    return '<label class="pf_field"><span class="pf_label">' + label + '</span><select class="pf_input" name="' + k + '">' + Object.keys(opts).map(function (v) {
-      return '<option value="' + v + '"' + (v === a[k] ? ' selected' : '') + '>' + opts[v] + '</option>';
-    }).join('') + '</select></label>';
+  function defs() {
+    var rs = routes(a);
+    var jobs = a.mat && a.mat !== 'other' ? JOBS[a.mat].concat('review') : [];
+    var techs = a.job && a.job !== 'review' && rs.length ? rs.concat(rs.length > 1 ? ['auto'] : [], ['review']) : [];
+    var po = passOpts();
+    return {
+      mat: { label: 'Materiał', ph: 'Wybierz materiał', dict: MAT, keys: Object.keys(MAT) },
+      job: { label: 'Zastosowanie', ph: a.mat ? 'Wybierz zastosowanie' : 'Najpierw wybierz materiał', dict: JOB, keys: jobs },
+      tech: { label: 'Technologia', ph: a.job ? 'Wybierz technologię' : 'Najpierw wybierz zastosowanie', dict: TECH, keys: techs },
+      pass: { label: 'Tryb druku', dict: po, keys: Object.keys(po) },
+      unit: { label: 'Jednostka', dict: { m2: ['m²', 'Metry kwadratowe'], mb: ['mb', 'Metry bieżące'] }, keys: ['m2', 'mb'] },
+      margin: { label: 'Zapas wydajności', dict: { '0': 'Bez zapasu', '10': '10%', '20': ['20%', 'Zalecane'], '30': '30%', '50': '50%' }, keys: ['0', '10', '20', '30', '50'] }
+    };
   }
-
-  function results() {
-    var res = match(a), list = res.list, review = a.tech === 'review' || a.mat === 'other';
-    var why = review ? 'Potrzebujemy próbki materiału lub dokładniejszego opisu procesu.'
-      : !res.compatible ? 'W ofercie nie ma potwierdzonej konfiguracji dla tego materiału i technologii.'
-      : !res.wide ? 'Żaden pasujący model nie ma wymaganej szerokości druku.'
-      : !res.known ? 'Dla tej szerokości nie mamy danych o wybranym trybie druku.'
-      : 'Przy podanym czasie pracy żaden tryb jednej drukarki nie osiąga wymaganego tempa. Zmień liczbę godzin albo zapytaj o konfigurację z kilku maszyn.';
-    var summary = [MAT[a.mat], a.job && JOB[a.job] ? JOB[a.job][0] : '', a.tech ? TECH[a.tech][0] : '',
-      review ? '' : a.width + ' mm · ' + (a.pass === 'any' ? 'tryb do ustalenia' : a.pass),
-      review ? '' : 'cel ' + a.target + ' ' + unitLabel() + '/dzień · ' + a.hours + ' h druku · zapas ' + a.margin + '%'].filter(Boolean).join(' · ');
-    var body = 'Dzień dobry,\nproszę o weryfikację doboru drukarki.\n\n' + summary + '\n' +
-      (list.length ? '\nWynik konfiguratora: ' + list.slice(0, SHOW).map(function (x) { return x.r.n + ' (' + x.best.label + ')'; }).join(', ') : '');
-    var shown = showAll ? list : list.slice(0, SHOW);
-    var html = heading(list.length ? 'Drukarki do porównania' : 'Skonsultuj dobór z inżynierem', esc(summary));
-    if (!review) {
-      html += '<div class="pf_note"><span class="pf_eyebrow">Wymagane tempo z zapasem</span><span class="pf_figure">' + fmt(res.rate) + ' ' + unitLabel() + '/h' +
-        (a.unit === 'mb' ? ' <span class="pf_muted">· ' + fmt(res.area) + ' m²/h</span>' : '') + '</span><span class="pf_muted">' + fmt(res.goal) + ' ' + unitLabel() + ' ÷ ' + esc(a.hours) + ' h × ' + fmt(1 + num(a.margin) / 100) + '</span></div>';
-    }
-    if (list.length) {
-      html += '<p class="pf_lead">' + (list.length === 1 ? 'Pasuje 1 model.' : 'Pasuje modeli: ' + list.length + '.') + ' Na początku te, które najmniej przekraczają potrzebne tempo.' +
-        (a.pass === 'any' ? ' Dla każdej maszyny bierzemy najwolniejszy tryb, który wystarcza (bez trybów 1-pass).' : '') + '</p><div class="pf_results">' +
-        shown.map(function (x, i) {
-          var u = x.r.unit === 'mb' ? 'mb/h' : 'm²/h';
-          return '<article class="pf_card' + (i === 0 ? ' is-first' : '') + '"><span class="pf_eyebrow">' + String(i + 1).padStart(2, '0') + ' · ' + esc(x.best.label) + '</span>' +
-            '<h3 class="pf_card-title">' + esc(x.r.n) + '</h3>' +
-            '<div class="pf_card-figure"><span class="pf_figure">' + fmt(x.best.v) + ' ' + u + '</span><span class="pf_muted">Potrzebne ' + fmt(x.needed) + ' ' + u + '</span></div>' +
-            '<dl class="pf_specs"><div><dt>Szerokość druku</dt><dd>' + x.w + ' mm' + (x.r.ws.length > 1 ? ' <span class="pf_muted">(wersje ' + x.r.ws.join(' / ') + ' mm)</span>' : '') + '</dd></div>' +
-            '<div><dt>Technologia</dt><dd>' + x.choices.map(function (k) { return TECH[k][0]; }).join(', ') + '</dd></div>' +
-            (x.r.fix ? '<div><dt>Utrwalanie</dt><dd>' + esc(x.r.fix) + '</dd></div>' : '') + '</dl>' +
-            (x.ratio > 2 ? '<p class="pf_warn">Ponad dwa razy szybsza niż potrzeba. Sprawdź, czy mniejszy model nie wystarczy.</p>' : '') +
-            '<a class="pf_card-link" href="' + esc(x.r.url) + '">Specyfikacja <span aria-hidden="true">→</span></a></article>';
-        }).join('') + '</div>' +
-        (list.length > SHOW && !showAll ? '<div class="pf_more">' + btn('all', 'Pokaż wszystkie (' + list.length + ')') + '</div>' : '') +
-        '<p class="pf_small">Prędkości katalogowe dotyczą samego druku. Jakość, tempo przy Twojej szerokości i wykończenie potwierdzimy na próbce.' +
-        (a.mat === 'mix' || a.job === 'shirt' ? ' Przy mieszankach i transferach sprawdzimy też odporność na temperaturę, migrację barwnika i przyczepność.' : '') + '</p>';
-    } else {
-      html += '<p class="pf_lead">' + why + '</p>';
-    }
-    html += '<div class="pf_actions"><a class="pf_button" href="' + CONTACT + '"><span class="pf_button-fill"></span><span class="pf_button-label">Porozmawiaj z inżynierem</span></a>' +
-      '<a class="pf_link" href="mailto:' + MAIL + '?subject=' + encodeURIComponent('Dobór drukarki') + '&body=' + encodeURIComponent(body) + '">Wyślij wynik e-mailem</a></div>';
-    return html;
+  function label(k, n, text) { return '<span class="pf_label" id="pf-l-' + k + '"><span class="pf_num" aria-hidden="true">' + n + '</span>' + text + '</span>'; }
+  function dropdown(k, f, n) {
+    var val = a[k], dis = !f.keys.length, curT = val && f.dict[val] ? title(f.dict[val]) : '';
+    if (k === 'job' && val === 'review' || k === 'tech' && val === 'review' && a.mat === 'other') { curT = 'Konsultacja z inżynierem'; dis = true; }
+    if (k === 'tech' && a.job === 'review') { curT = 'Konsultacja z inżynierem'; dis = true; }
+    if (k === 'job' && a.mat === 'other') { curT = 'Konsultacja z inżynierem'; dis = true; }
+    return '<div class="pf_field">' + label(k, n, f.label) +
+      '<div class="pf_select' + (dis ? ' is-disabled' : '') + (curT ? ' is-set' : '') + '" data-pf-select="' + k + '">' +
+      '<button type="button" class="pf_select-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="pf-l-' + k + ' pf-v-' + k + '"' + (dis ? ' disabled' : '') + '>' +
+      '<span class="pf_select-value" id="pf-v-' + k + '">' + (curT || f.ph) + '</span><span class="pf_select-chev" aria-hidden="true"></span></button>' +
+      '<ul class="pf_select-list" role="listbox" aria-labelledby="pf-l-' + k + '" data-lenis-prevent>' + f.keys.map(function (x) {
+        var t = f.dict[x];
+        return '<li role="option" tabindex="-1" class="pf_select-option" data-pf-key="' + x + '" aria-selected="' + (x === val) + '"><span class="pf_option-title">' + title(t) + '</span>' +
+          (sub(t) ? '<span class="pf_option-sub">' + sub(t) + '</span>' : '') + '</li>';
+      }).join('') + '</ul></div></div>';
+  }
+  function input(k, n, text, ph, suffix) {
+    return '<label class="pf_field">' + label(k, n, text) + '<span class="pf_input-wrap"><input class="pf_input" autocomplete="off" inputmode="decimal" maxlength="10" name="' + k + '" value="' + esc(a[k]) + '" placeholder="' + ph + '">' +
+      '<span class="pf_suffix" aria-hidden="true">' + suffix + '</span></span></label>';
+  }
+  function group(no, head, body) {
+    return '<div class="pf_group"><div class="pf_group-head"><span class="pf_eyebrow">' + no + '</span><span class="pf_group-title">' + head + '</span></div><div class="pf_grid">' + body + '</div></div>';
   }
 
-  function render(focus) {
-    var rs = routes(a), html = '';
-    if (step === 0) html = heading('Na czym chcesz drukować?', 'Wybierz główny materiał. W pięciu krokach sprawdzimy, które drukarki pasują do Twojej produkcji.') +
-      options(MAT, Object.keys(MAT).filter(function (x) { return x !== 'other'; }), 'mat');
-    if (step === 1) html = heading('Co chcesz drukować?', esc(MAT[a.mat]) + '. Wybierz rodzaj produktu.') + options(JOB, JOBS[a.mat].concat('review'), 'job');
-    if (step === 2) {
-      html = heading('Jak chcesz drukować?', 'Wybierz proces, który możesz wdrożyć razem z utrwalaniem koloru. Jeśli nie wiesz, wybierz „Pomóż mi wybrać”.') +
-        options(TECH, rs.concat(rs.length > 1 ? ['auto'] : [], ['review']), 'tech');
-      if (a.mat === 'pol' && rs.indexOf('sub') > -1) html += '<p class="pf_small">Sublimacja wymaga jasnego poliestru. Przy ciemnym podłożu lub potrzebie białego poddruku wybierz konsultację.</p>';
-    }
-    if (step === 3) {
-      var passes = { any: 'Porównaj dostępne tryby' };
-      [1, 2, 3, 4, 6, 8].forEach(function (n) { passes[n + '-pass'] = n + '-pass'; });
-      if (rs.some(function (x) { return ['pig', 'react', 'disp', 'acid'].indexOf(x) > -1; })) passes['single-pass'] = 'Linia przemysłowa Single Pass';
-      html = heading('Szerokość i tryb druku', a.job === 'shirt' ? 'Podaj szerokość folii. Licz całą powierzchnię arkuszy wraz z odstępami.' : 'Podaj szerokość zadruku dla tego zlecenia, bez marginesów.') +
-        '<div class="pf_fields">' + input('width', 'Szerokość druku (mm)', 'np. 1600') + select('unit', 'Jednostka produkcji', { m2: 'Metry kwadratowe (m²)', mb: 'Metry bieżące (mb)' }) + select('pass', 'Tryb druku', passes) + '</div>' +
-        '<p class="pf_small">Przy wybranym trybie porównamy tylko modele z podaną prędkością dla tego trybu. Liczba przejść sama nie przesądza o jakości.</p>';
-    }
-    if (step === 4) html = heading('Ile chcesz drukować dziennie?', 'Podaj czas samego druku, po odjęciu przerw, czyszczenia i zmian materiału.') +
-      '<div class="pf_fields">' + input('target', 'Cel (' + unitLabel() + '/dzień)', 'np. 500') + input('current', 'Obecnie (' + unitLabel() + '/dzień), opcjonalnie', 'np. 0') +
-      input('hours', 'Godziny druku na dobę', '1–24') + select('margin', 'Zapas wydajności', { '0': 'Bez zapasu', '10': '10%', '20': '20%', '30': '30%', '50': '50%' }) + '</div><p class="pf_small" role="status" data-pf-status></p>';
-    if (step === 5) html = results();
-    app.innerHTML = '<div class="pf_head"><span class="pf_eyebrow">Dobór drukarki</span><span class="pf_eyebrow is-muted">' + (step < 5 ? 'Krok ' + (step + 1) + ' / 5' : 'Wynik') + '</span></div>' +
-      '<ol class="pf_steps" aria-label="Postęp">' + STEPS.map(function (n, i) { return '<li class="pf_step' + (i <= step ? ' is-on' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '>' + n + '</li>'; }).join('') + '</ol>' +
-      '<div class="pf_body">' + html + '<p class="pf_alert" role="alert" data-pf-alert></p></div>' +
-      '<div class="pf_foot">' + (step ? btn('back', '← Wstecz') : btn('other', 'Inny materiał lub zastosowanie')) + (step === 5 ? btn('reset', 'Zacznij od nowa') : cta('next', step === 4 ? 'Pokaż wyniki' : 'Dalej')) + '</div>';
+  var form, out;
+  function renderForm(focusKey) {
+    var f = defs();
+    var html = group('01', 'Co i na czym drukujesz', dropdown('mat', f.mat, 1) + dropdown('job', f.job, 2) + dropdown('tech', f.tech, 3));
+    if (isReview()) html += '<p class="pf_note">Ten wybór wymaga sprawdzenia materiału lub procesu. Wyślij zapytanie, a inżynier dobierze konfigurację na podstawie próbki.</p>';
+    else html += group('02', 'Szerokość i wydajność', input('width', 4, 'Szerokość druku', 'np. 1600', 'mm') + dropdown('pass', f.pass, 5) + dropdown('unit', f.unit, 6) +
+      input('target', 7, 'Cel dzienny', 'np. 500', unitLabel() + '/dzień') + input('hours', 8, 'Godziny druku na dobę', '1–24', 'h') + dropdown('margin', f.margin, 9));
+    if (a.mat === 'pol' && a.tech === 'sub') html += '<p class="pf_small">Sublimacja wymaga jasnego poliestru. Przy ciemnym podłożu lub potrzebie białego poddruku wybierz konsultację.</p>';
+    html += '<div class="pf_submit"><div class="pf_submit-text"><p class="pf_rate" data-pf-status aria-live="polite"></p><p class="pf_alert" role="alert" data-pf-alert></p></div>' +
+      cta('go', isReview() ? 'Porozmawiaj z inżynierem' : shown ? 'Przelicz wynik' : 'Pokaż dopasowane drukarki') + '</div>';
+    form.innerHTML = html;
     update();
-    if (focus) {
-      app.querySelector('.pf_title').focus({ preventScroll: true });
-      var top = app.getBoundingClientRect().top;
-      if (top < 0) { if (window.lenis) window.lenis.scrollTo(app, { offset: -120 }); else app.scrollIntoView({ block: 'start' }); }
+    if (focusKey) { var b = form.querySelector('[data-pf-select="' + focusKey + '"] .pf_select-btn'); if (b) b.focus({ preventScroll: true }); }
+  }
+
+  function summary() {
+    return [MAT[a.mat], a.job && JOB[a.job] ? JOB[a.job][0] : '', a.tech && TECH[a.tech] ? TECH[a.tech][0] : '',
+      isReview() ? '' : a.width + ' mm · ' + (a.pass === 'any' ? 'tryb dobrany automatycznie' : a.pass),
+      isReview() ? '' : a.target + ' ' + unitLabel() + '/dzień w ' + a.hours + ' h · zapas ' + a.margin + '%'].filter(Boolean).join(' · ');
+  }
+  function mailto(list) {
+    var body = 'Dzień dobry,\nproszę o weryfikację doboru drukarki.\n\n' + summary() + '\n' +
+      (list.length ? '\nWynik konfiguratora: ' + list.slice(0, 4).map(function (x) { return x.r.n + ' (' + x.best.label + ')'; }).join(', ') : '');
+    return 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Dobór drukarki') + '&body=' + encodeURIComponent(body);
+  }
+  function media(i, r, large) {
+    return '<div class="pf_img' + (large ? ' is-large' : '') + '" data-pf-img="' + i + '"><span class="pf_img-fallback" aria-hidden="true">' + esc(brand(r.n) || r.n) + '</span></div>';
+  }
+  function bestCard(x) {
+    var u = x.r.unit === 'mb' ? 'mb/h' : 'm²/h', b = brand(x.r.n), extra = Math.round((x.ratio - 1) * 100);
+    var fill = Math.max(8, Math.min(100, 100 / x.ratio));
+    return '<article class="pf_best">' + '<a class="pf_best-media" href="' + esc(x.r.url) + '" tabindex="-1" aria-hidden="true">' + media(0, x.r, true) + '</a>' +
+      '<div class="pf_best-body"><div class="pf_best-top"><span class="pf_badge">Najlepsze dopasowanie</span>' + (b ? '<span class="pf_brand">' + esc(b) + '</span>' : '') + '</div>' +
+      '<h3 class="pf_best-title">' + esc(x.r.n) + '</h3>' +
+      '<p class="pf_best-why">Osiąga wymagane tempo z najmniejszym nadmiarem spośród pasujących modeli, więc nie płacisz za wydajność, której nie wykorzystasz.</p>' +
+      '<div class="pf_meter"><div class="pf_meter-row"><span>Twoje zapotrzebowanie</span><strong>' + fmt(x.needed) + ' ' + u + '</strong></div>' +
+      '<div class="pf_meter-bar" aria-hidden="true"><span style="width:' + fill.toFixed(1) + '%"></span></div>' +
+      '<div class="pf_meter-row"><span>' + esc(x.best.label) + '</span><strong>' + fmt(x.best.v) + ' ' + u + (extra > 0 ? ' <em>+' + extra + '%</em>' : '') + '</strong></div></div>' +
+      '<dl class="pf_stats"><div><dt>Szerokość druku</dt><dd>' + x.w + ' mm</dd></div>' +
+      '<div><dt>Technologia</dt><dd>' + x.choices.map(function (k) { return TECH[k][0]; }).join(', ') + '</dd></div>' +
+      (x.r.ws.length > 1 ? '<div><dt>Wersje</dt><dd>' + x.r.ws.join(' / ') + ' mm</dd></div>' : '') +
+      (x.r.fix ? '<div><dt>Utrwalanie</dt><dd>' + esc(x.r.fix) + '</dd></div>' : '') + '</dl>' +
+      '<div class="pf_actions">' + cta('', 'Zobacz specyfikację', x.r.url) + '<a class="pf_link" href="' + CONTACT + '">Zapytaj o tę maszynę</a></div></div></article>';
+  }
+  function card(x, i) {
+    var u = x.r.unit === 'mb' ? 'mb/h' : 'm²/h', b = brand(x.r.n);
+    return '<article class="pf_card">' + media(i, x.r, false) + '<div class="pf_card-body">' +
+      '<span class="pf_brand">' + (b ? esc(b) + ' · ' : '') + esc(x.best.label) + '</span>' +
+      '<h4 class="pf_card-title"><a class="pf_card-link" href="' + esc(x.r.url) + '">' + esc(x.r.n) + '</a></h4>' +
+      '<dl class="pf_mini"><div><dt>Tempo</dt><dd>' + fmt(x.best.v) + ' ' + u + '</dd></div><div><dt>Szerokość</dt><dd>' + x.w + ' mm</dd></div></dl>' +
+      (x.ratio > 2 ? '<p class="pf_warn">Ponad 2× szybsza niż potrzeba</p>' : '') +
+      '<span class="pf_card-more" aria-hidden="true">Specyfikacja →</span></div></article>';
+  }
+  function renderResults(scroll) {
+    var res = match(a), list = res.list, review = isReview(), html;
+    cur = list.map(function (x) { return x.r; });
+    if (review || !list.length) {
+      var why = review ? 'Potrzebujemy próbki materiału lub dokładniejszego opisu procesu.'
+        : !res.compatible ? 'W ofercie nie ma potwierdzonej konfiguracji dla tego materiału i technologii.'
+        : !res.wide ? 'Żaden pasujący model nie ma wymaganej szerokości druku.'
+        : !res.known ? 'Dla tej szerokości nie mamy danych o wybranym trybie druku.'
+        : 'Przy podanym czasie pracy żaden tryb jednej drukarki nie osiąga wymaganego tempa. Zmień liczbę godzin albo zapytaj o konfigurację z kilku maszyn.';
+      html = '<div class="pf_empty"><span class="pf_eyebrow">Wynik</span><h2 class="pf_title" tabindex="-1">Skonsultuj dobór z inżynierem</h2><p class="pf_lead">' + why + '</p>' +
+        '<p class="pf_small">' + esc(summary()) + '</p><div class="pf_actions">' + cta('', 'Porozmawiaj z inżynierem', CONTACT) + '<a class="pf_link" href="' + mailto(list) + '">Wyślij wynik e-mailem</a></div></div>';
+    } else {
+      var rest = list.slice(1), vis = showAll ? rest : rest.slice(0, SHOW);
+      html = '<div class="pf_results-head"><div><span class="pf_eyebrow">Wynik</span><h2 class="pf_title" tabindex="-1">' +
+        (list.length === 1 ? 'Pasuje jedna drukarka' : 'Twoja drukarka i ' + rest.length + ' ' + (rest.length === 1 ? 'alternatywa' : rest.length % 10 >= 2 && rest.length % 10 <= 4 && (rest.length % 100 < 12 || rest.length % 100 > 14) ? 'alternatywy' : 'alternatyw')) + '</h2>' +
+        '<p class="pf_lead">' + esc(summary()) + '</p></div>' +
+        '<div class="pf_rate-box"><span class="pf_eyebrow is-muted">Wymagane tempo z zapasem</span><span class="pf_figure">' + fmt(res.rate) + ' ' + unitLabel() + '/h</span>' +
+        (a.unit === 'mb' ? '<span class="pf_muted">' + fmt(res.area) + ' m²/h</span>' : '') + '</div></div>' +
+        bestCard(list[0]);
+      if (rest.length) {
+        html += '<div class="pf_others"><div class="pf_others-head"><h3 class="pf_subtitle">Inne pasujące drukarki</h3><p class="pf_muted">Od najbliższej Twojemu zapotrzebowaniu' + (a.pass === 'any' ? ', w najwolniejszym wystarczającym trybie' : '') + '.</p></div>' +
+          '<div class="pf_cards">' + vis.map(function (x, i) { return card(x, i + 1); }).join('') + '</div>' +
+          (rest.length > vis.length ? '<div class="pf_more"><button type="button" class="pf_link" data-pf-act="all">Pokaż wszystkie (' + rest.length + ')</button></div>' : '') + '</div>';
+      }
+      html += '<p class="pf_small">Prędkości katalogowe dotyczą samego druku. Jakość, tempo przy Twojej szerokości i wykończenie potwierdzimy na próbce.' +
+        (a.mat === 'mix' || a.job === 'shirt' ? ' Przy mieszankach i transferach sprawdzimy też odporność na temperaturę, migrację barwnika i przyczepność.' : '') + '</p>' +
+        '<div class="pf_actions is-foot">' + cta('', 'Porozmawiaj z inżynierem', CONTACT) + '<a class="pf_link" href="' + mailto(list) + '">Wyślij wynik e-mailem</a>' +
+        '<button type="button" class="pf_link" data-pf-act="reset">Zacznij od nowa</button></div>';
+    }
+    out.innerHTML = html;
+    out.hidden = false;
+    fillImages(out);
+    if (scroll) {
+      var t = out.querySelector('.pf_title');
+      t.focus({ preventScroll: true });
+      if (window.lenis) window.lenis.scrollTo(out, { offset: -100 }); else out.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
-  function valid() {
-    if (step === 3) return Number.isInteger(num(a.width)) && num(a.width) > 0 && num(a.width) < 100000;
-    return num(a.target) > 0 && num(a.current || 0) >= 0 && num(a.hours) > 0 && num(a.hours) <= 24;
+
+  function missing() {
+    if (!a.mat) return 'Wybierz materiał.';
+    if (isReview()) return '';
+    if (!a.job) return 'Wybierz zastosowanie.';
+    if (!a.tech) return 'Wybierz technologię.';
+    if (!(Number.isInteger(num(a.width)) && num(a.width) > 0 && num(a.width) < 100000)) return 'Wpisz szerokość druku w mm jako liczbę całkowitą.';
+    if (!(num(a.target) > 0)) return 'Podaj dzienny cel większy od zera.';
+    if (!(num(a.hours) > 0 && num(a.hours) <= 24)) return 'Podaj czas druku od 1 do 24 godzin.';
+    return '';
   }
   function update() {
-    var next = app.querySelector('[data-pf-act="next"]');
-    if (next && step < 3) next.disabled = !a[FIELDS[step]];
-    var st = app.querySelector('[data-pf-status]');
-    if (st) st.textContent = valid() ? 'Wymagane tempo z zapasem: ' + fmt(match(a).rate) + ' ' + unitLabel() + '/h' : 'Jeśli podasz obie wartości, liczymy według większej.';
+    var st = form.querySelector('[data-pf-status]');
+    if (!st) return;
+    var ok = num(a.target) > 0 && num(a.hours) > 0 && num(a.hours) <= 24;
+    st.innerHTML = isReview() ? '' : ok ? 'Wymagane tempo z zapasem: <strong>' + fmt(num(a.target) / num(a.hours) * (1 + num(a.margin) / 100)) + ' ' + unitLabel() + '/h</strong>' : 'Uzupełnij pola, a policzymy wymagane tempo.';
   }
 
+  /* ---- dropdown behaviour ---- */
+  function closeAll(except) {
+    app.querySelectorAll('.pf_select.is-open').forEach(function (s) {
+      if (s === except) return;
+      s.classList.remove('is-open');
+      s.querySelector('.pf_select-btn').setAttribute('aria-expanded', 'false');
+    });
+  }
+  function open(s, focusOpt) {
+    closeAll(s);
+    s.classList.add('is-open');
+    s.querySelector('.pf_select-btn').setAttribute('aria-expanded', 'true');
+    var list = s.querySelector('.pf_select-list');
+    var r = s.getBoundingClientRect();
+    s.classList.toggle('is-up', window.innerHeight - r.bottom < Math.min(320, list.scrollHeight + 16) && r.top > window.innerHeight - r.bottom);
+    if (focusOpt) (s.querySelector('[aria-selected="true"]') || s.querySelector('[data-pf-key]')).focus({ preventScroll: false });
+  }
+  function choose(k, v) {
+    var was = a[k];
+    a[k] = v;
+    if (k === 'mat' && was !== v) { a.job = ''; a.tech = ''; if (v === 'other') { a.job = 'review'; a.tech = 'review'; } }
+    if (k === 'job' && was !== v) {
+      a.tech = '';
+      if (v === 'review') a.tech = 'review';
+      else { var rs = routes(a); if (rs.length === 1) a.tech = rs[0]; }
+    }
+    if (k === 'unit' && was !== v) a.target = '';
+    if (!passOpts()[a.pass]) a.pass = 'any';
+    var next = { mat: a.job ? '' : 'job', job: a.tech ? '' : 'tech' }[k];
+    renderForm(k);
+    if (next && !isReview()) { var s = form.querySelector('[data-pf-select="' + next + '"]'); if (s && !s.classList.contains('is-disabled')) { s.querySelector('.pf_select-btn').focus({ preventScroll: true }); } }
+    if (shown) { if (!missing()) renderResults(false); else out.hidden = true; }
+  }
+
+  app.innerHTML = '<div class="pf_panel"><div class="pf_head"><div><span class="pf_eyebrow">Dobór drukarki</span><h2 class="pf_head-title">Opisz swoją produkcję</h2></div>' +
+    '<span class="pf_head-meta">9 pól · około minuty</span></div><form class="pf_form" data-pf-form novalidate></form></div><div class="pf_out" data-pf-out aria-live="polite" hidden></div>';
+  form = app.querySelector('[data-pf-form]');
+  out = app.querySelector('[data-pf-out]');
+
+  var timer;
   app.addEventListener('input', function (e) {
     var k = e.target.name;
     if (!k) return;
-    if (k === 'unit' && a.unit !== e.target.value) { a.target = ''; a.current = ''; }
     a[k] = e.target.value;
-    app.querySelector('[data-pf-alert]').textContent = '';
-    if (k === 'unit') render(false); else update();
+    form.querySelector('[data-pf-alert]').textContent = '';
+    update();
+    if (shown) { clearTimeout(timer); timer = setTimeout(function () { if (!missing()) renderResults(false); }, 350); }
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var m = missing();
+    if (m) { form.querySelector('[data-pf-alert]').textContent = m; return; }
+    if (isReview()) { location.href = CONTACT; return; }
+    shown = true; showAll = false;
+    var b = form.querySelector('.pf_button-label'); if (b) b.textContent = 'Przelicz wynik';
+    renderResults(true);
   });
   app.addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (!b || !app.contains(b)) return;
-    e.preventDefault();
-    var key = b.getAttribute('data-pf-key'), act = b.getAttribute('data-pf-act');
-    if (key) {
-      if (a[FIELDS[step]] !== key) {
-        if (step === 0) a = defaults();
-        if (step === 1) a = Object.assign(defaults(), { mat: a.mat });
-        a[FIELDS[step]] = key;
-      }
-      app.querySelectorAll('[data-pf-key]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      update();
+    var opt = e.target.closest('[data-pf-key]');
+    if (opt && app.contains(opt)) { choose(opt.closest('[data-pf-select]').getAttribute('data-pf-select'), opt.getAttribute('data-pf-key')); return; }
+    var sb = e.target.closest('.pf_select-btn');
+    if (sb && app.contains(sb)) {
+      e.preventDefault();
+      var s = sb.closest('.pf_select');
+      if (s.classList.contains('is-open')) closeAll(); else open(s, false);
       return;
     }
-    if (act === 'all') { showAll = true; render(false); return; }
-    if (act === 'reset') { a = defaults(); step = 0; }
-    if (act === 'other') { a = Object.assign(defaults(), { mat: 'other', job: 'review', tech: 'review' }); step = 5; }
-    if (act === 'back') step = step === 5 && (a.tech === 'review' || a.job === 'review') ? (a.mat === 'other' ? 0 : a.job === 'review' ? 1 : 2) : step - 1;
-    if (act === 'next') {
-      if (step >= 3 && !valid()) {
-        app.querySelector('[data-pf-alert]').textContent = step === 3 ? 'Wpisz szerokość w mm jako liczbę całkowitą.' : 'Podaj cel większy od zera i czas druku od 1 do 24 godzin.';
-        return;
-      }
-      if (step === 1 && a.job === 'review') { a.tech = 'review'; step = 5; }
-      else if (step === 2 && a.tech === 'review') step = 5;
-      else step++;
+    var b = e.target.closest('button[data-pf-act]');
+    if (!b || !app.contains(b)) return;
+    var act = b.getAttribute('data-pf-act');
+    if (act === 'go') return; /* handled by submit */
+    e.preventDefault();
+    if (act === 'all') { showAll = true; renderResults(false); }
+    if (act === 'reset') {
+      a = defaults(); shown = false; showAll = false; out.hidden = true; out.innerHTML = ''; renderForm();
+      if (window.lenis) window.lenis.scrollTo(app, { offset: -100 }); else app.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    showAll = false;
-    render(true);
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.pf_select')) closeAll(); });
+  app.addEventListener('keydown', function (e) {
+    var s = e.target.closest && e.target.closest('.pf_select');
+    if (!s) return;
+    var btn = s.querySelector('.pf_select-btn'), opts = Array.prototype.slice.call(s.querySelectorAll('[data-pf-key]'));
+    if (e.target === btn) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) > -1) { e.preventDefault(); open(s, true); }
+      else if (e.key === 'Escape') closeAll();
+      return;
+    }
+    var i = opts.indexOf(e.target);
+    if (i < 0) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); opts[Math.min(i + 1, opts.length - 1)].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); opts[Math.max(i - 1, 0)].focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); opts[0].focus(); }
+    else if (e.key === 'End') { e.preventDefault(); opts[opts.length - 1].focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(s.getAttribute('data-pf-select'), e.target.getAttribute('data-pf-key')); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeAll(); btn.focus(); }
+    else if (e.key === 'Tab') closeAll();
   });
 
-  if (db.length) render(false);
+  if (db.length) renderForm();
   else app.innerHTML = '<p class="pf_lead">Konfigurator jest chwilowo niedostępny. <a class="pf_link" href="' + CONTACT + '">Porozmawiaj z inżynierem →</a></p>';
 })();;
