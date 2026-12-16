@@ -1,0 +1,9 @@
+/* List hover ([data-list-hover], 95-list-hover.js): one deep-magenta fill sits behind the hovered row and slides between rows.
+   Layout lives in the Webflow classes list-hover / list-hover_row / list-hover_body; this file holds only the fill and its states. */
+[data-list-hover] { --lh-y: 0px; --lh-h: 0px; }
+[data-list-hover]::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--lh-h); transform: translateY(var(--lh-y)); background-color: var(--color--magenta-dark); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+[data-list-hover][data-list-hover-state="on"]::before { opacity: 1; }
+[data-list-hover][data-list-hover-slide]::before { transition: transform 0.42s cubic-bezier(0.65, 0, 0.35, 1), height 0.42s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.2s ease; }
+[data-list-hover] .line-grid_index, [data-list-hover] .line-grid_title, [data-list-hover] .line-grid_text { transition: color 0.25s ease; }
+[data-list-hover] [data-list-hover-on] .line-grid_index, [data-list-hover] [data-list-hover-on] .line-grid_title, [data-list-hover] [data-list-hover-on] .line-grid_text { color: var(--color--white); }
+.list-hover_body .line-grid_text { margin-top: 0; }
