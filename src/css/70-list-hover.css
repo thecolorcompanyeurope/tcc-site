@@ -7,3 +7,5 @@
 [data-list-hover] .line-grid_index, [data-list-hover] .line-grid_title, [data-list-hover] .line-grid_text { transition: color 0.25s ease; }
 [data-list-hover] [data-list-hover-on] .line-grid_index, [data-list-hover] [data-list-hover-on] .line-grid_title, [data-list-hover] [data-list-hover-on] .line-grid_text { color: var(--color--white); }
 .list-hover_body .line-grid_text { margin-top: 0; }
+[data-list-hover] [data-list-hover-on] a { color: var(--color--white); }
+.list-hover_row:has(.line-grid_title.w-dyn-bind-empty) { display: none; }
