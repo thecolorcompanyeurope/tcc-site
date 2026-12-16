@@ -1,4 +1,4 @@
-/*! TCC site bundle v1.6.0, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
+/*! TCC site bundle v1.6.1, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
 
 /* ---- src/js/10-core.js ---- */
 /* Click guard: registered before Lenis, so it runs first on window. A click a module already handled

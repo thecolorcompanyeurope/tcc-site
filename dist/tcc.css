@@ -1,4 +1,4 @@
-/*! TCC site bundle v1.6.0, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
+/*! TCC site bundle v1.6.1, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
 
 /* ---- src/css/10-site.css ---- */
 /* TCC site-wide CSS: only what the Designer cannot express. Tokens live in Webflow Variables. */
@@ -711,3 +711,5 @@ html.lenis, html.lenis body { height: auto; }
 [data-list-hover] .line-grid_index, [data-list-hover] .line-grid_title, [data-list-hover] .line-grid_text { transition: color 0.25s ease; }
 [data-list-hover] [data-list-hover-on] .line-grid_index, [data-list-hover] [data-list-hover-on] .line-grid_title, [data-list-hover] [data-list-hover-on] .line-grid_text { color: var(--color--white); }
 .list-hover_body .line-grid_text { margin-top: 0; }
+[data-list-hover] [data-list-hover-on] a { color: var(--color--white); }
+.list-hover_row:has(.line-grid_title.w-dyn-bind-empty) { display: none; }
