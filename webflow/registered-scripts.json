@@ -1,0 +1,111 @@
+{
+  "site_id": "6ab9095d71adf53e60a4ef3a",
+  "note": "Scripts applied site-wide, in Webflow's order (order matters: re-send the whole list with set_site_scripts after any change). Snapshot 2026-12-19; Webflow last updated the list 2026-11-13.",
+  "applied": [
+    {
+      "id": "footerparallax",
+      "displayName": "FooterParallax",
+      "version": "1.0.0",
+      "location": "footer",
+      "file": "registered-scripts/footerparallax-1.0.0.js"
+    },
+    {
+      "id": "sitepatches",
+      "displayName": "SitePatches",
+      "version": "1.0.2",
+      "location": "footer",
+      "file": "registered-scripts/sitepatches-1.0.2.js"
+    },
+    {
+      "id": "cookiebannersetup",
+      "displayName": "CookieBannerSetup",
+      "version": "1.0.0",
+      "location": "footer",
+      "file": "registered-scripts/cookiebannersetup-1.0.0.js"
+    },
+    {
+      "id": "cookiebanner",
+      "displayName": "CookieBanner",
+      "version": "2.3.0",
+      "location": "footer",
+      "file": "registered-scripts/cookiebanner-2.3.0.js"
+    },
+    {
+      "id": "brevotracker",
+      "displayName": "BrevoTracker",
+      "version": "1.3.0",
+      "location": "footer",
+      "file": "registered-scripts/brevotracker-1.3.0.js"
+    },
+    {
+      "id": "revealrefresh",
+      "displayName": "RevealRefresh",
+      "version": "1.0.0",
+      "location": "footer",
+      "file": "registered-scripts/revealrefresh-1.0.0.js"
+    },
+    {
+      "id": "videofacade",
+      "displayName": "VideoFacade",
+      "version": "1.0.0",
+      "location": "footer",
+      "file": "registered-scripts/videofacade-1.0.0.js"
+    },
+    {
+      "id": "herovideoautoplay",
+      "displayName": "HeroVideoAutoplay",
+      "version": "1.1.0",
+      "location": "footer",
+      "file": "registered-scripts/herovideoautoplay-1.1.0.js"
+    },
+    {
+      "id": "renamescramble",
+      "displayName": "RenameScramble",
+      "version": "1.1.0",
+      "location": "footer",
+      "file": "registered-scripts/renamescramble-1.1.0.js"
+    },
+    {
+      "id": "tradeshow",
+      "displayName": "TradeShow",
+      "version": "1.0.0",
+      "location": "footer",
+      "file": "registered-scripts/tradeshow-1.0.0.js"
+    },
+    {
+      "id": "tradeshowmodal",
+      "displayName": "TradeShowModal",
+      "version": "1.2.0",
+      "location": "footer",
+      "file": "registered-scripts/tradeshowmodal-1.2.0.js"
+    },
+    {
+      "id": "consentmode",
+      "displayName": "ConsentMode",
+      "version": "2.2.0",
+      "location": "header",
+      "file": "registered-scripts/consentmode-2.2.0.js"
+    },
+    {
+      "id": "leadevent",
+      "displayName": "LeadEvent",
+      "version": "1.4.0",
+      "location": "footer",
+      "file": "registered-scripts/leadevent-1.4.0.js"
+    },
+    {
+      "id": "leadsource",
+      "displayName": "LeadSource",
+      "version": "1.1.0",
+      "location": "footer",
+      "file": "registered-scripts/leadsource-1.1.0.js"
+    },
+    {
+      "id": "leadsourcefill",
+      "displayName": "LeadSourceFill",
+      "version": "1.1.0",
+      "location": "footer",
+      "file": "registered-scripts/leadsourcefill-1.1.0.js"
+    }
+  ]
+}
