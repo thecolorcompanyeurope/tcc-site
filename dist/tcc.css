@@ -1,4 +1,4 @@
-/*! TCC site bundle v1.1.0, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
+/*! TCC site bundle v1.2.0, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
 
 /* ---- src/css/10-site.css ---- */
 /* TCC site-wide CSS: only what the Designer cannot express. Tokens live in Webflow Variables. */
@@ -460,3 +460,75 @@ html.lenis, html.lenis body { height: auto; }
   [data-lb] { --n: 1; }
   [data-lb] .lightbox_layout { height: auto; }
 }
+
+/* ---- src/css/50-newsletter.css ---- */
+/* Newsletter sign-up (src/js/80-newsletter.js): inline block, pop-up and confirm toast.
+   Colours follow the surrounding text (currentColor) so the block works on light and dark sections. */
+.tcc-nl { --nl-accent: var(--color--magenta, #d1007f); max-width: 34rem; color: inherit; font: inherit; }
+.tcc-nl__title { margin: 0 0 .5rem; font-size: 1.25rem; line-height: 1.25; font-weight: 600; color: inherit; }
+.tcc-nl__intro { margin: 0 0 1rem; font-size: .95rem; line-height: 1.5; opacity: .8; }
+.tcc-nl__row { display: flex; gap: .5rem; }
+.tcc-nl__input { flex: 1 1 auto; min-width: 0; height: 3rem; padding: 0 1rem; border-radius: 999px; font: inherit; font-size: 1rem;
+  color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.tcc-nl__input::placeholder { color: inherit; opacity: .55; }
+.tcc-nl__input:focus { outline: none; border-color: var(--nl-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nl-accent) 25%, transparent); }
+.tcc-nl__btn { flex: 0 0 auto; height: 3rem; padding: 0 1.4rem; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-size: 1rem; font-weight: 600;
+  color: #fff; background: var(--nl-accent); transition: transform .2s var(--ease-tcc, ease), opacity .2s; }
+.tcc-nl__btn:hover { transform: translateY(-1px); }
+.tcc-nl__btn:disabled { opacity: .6; cursor: default; transform: none; }
+.tcc-nl__btn:focus-visible, .tcc-nl__consent input:focus-visible { outline: 2px solid var(--nl-accent); outline-offset: 3px; }
+.tcc-nl__consent { display: flex; gap: .6rem; align-items: flex-start; margin: .85rem 0 0; font-size: .78rem; font-weight: 400; line-height: 1.45; opacity: .75; cursor: pointer; }
+.tcc-nl__consent input { flex: 0 0 auto; width: 1.05rem; height: 1.05rem; margin: .1rem 0 0; accent-color: var(--nl-accent); cursor: pointer; }
+.tcc-nl__consent a { color: inherit; text-decoration: underline; }
+.tcc-nl__hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+.tcc-nl__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tcc-nl__msg { margin: .6rem 0 0; font-size: .9rem; line-height: 1.45; min-height: 0; }
+.tcc-nl__msg:empty { display: none; }
+.tcc-nl__msg.is-error { color: #e5484d; }
+.tcc-nl__msg.is-ok { font-size: 1rem; font-weight: 500; }
+@media (max-width: 479px) { .tcc-nl__row { flex-direction: column; } .tcc-nl__btn { width: 100%; } }
+
+/* Pop-up */
+.tcc-nl-pop { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+  background: rgba(10, 10, 12, .45); opacity: 0; transition: opacity .3s var(--ease-tcc, ease); }
+.tcc-nl-pop.is-in { opacity: 1; }
+.tcc-nl-pop__box { position: relative; width: 100%; max-width: 30rem; padding: 2.25rem 2rem 1.5rem; border-radius: 1.25rem;
+  color: var(--_theme---text--primary, #111); background: var(--_theme---background--primary, #fff);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .25); transform: translateY(16px) scale(.98); transition: transform .35s var(--ease-tcc, ease); }
+.tcc-nl-pop.is-in .tcc-nl-pop__box { transform: none; }
+.tcc-nl-pop__x { position: absolute; top: .75rem; right: .75rem; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; cursor: pointer;
+  font-size: 1.4rem; line-height: 1; color: inherit; background: color-mix(in srgb, currentColor 8%, transparent); }
+.tcc-nl-pop__later { display: block; margin: 1rem auto 0; padding: .25rem .5rem; border: 0; background: none; cursor: pointer; font: inherit; font-size: .85rem; color: inherit; opacity: .6; text-decoration: underline; }
+.tcc-nl--popup .tcc-nl__title { font-size: 1.5rem; padding-right: 2rem; }
+
+/* Toast after the double opt-in click */
+.tcc-nl-toast { position: fixed; left: 50%; bottom: 1.5rem; z-index: 2147483001; max-width: calc(100% - 2rem); padding: .9rem 1.25rem; border-radius: 999px;
+  font-size: .95rem; color: #fff; background: #111; box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+  transform: translate(-50%, 140%); transition: transform .4s var(--ease-tcc, ease); }
+.tcc-nl-toast.is-in { transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .tcc-nl-pop, .tcc-nl-pop__box, .tcc-nl-toast, .tcc-nl__btn { transition: none; } }
+
+/* Placements */
+[data-newsletter="footer"] { padding-bottom: 2.5rem; margin-bottom: 2.5rem; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+[data-newsletter="linki"] { margin: 2rem 0; padding: 1.5rem; border-radius: 1rem; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+[data-newsletter="linki"] .tcc-nl { max-width: none; }
+
+
+/* Footer strip: label + headline left, underline field right, consent opens on focus */
+.tcc-nl--strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 5rem; align-items: end; max-width: none; }
+.tcc-nl__label { margin: 0; }
+.tcc-nl--strip .tcc-nl__title { font-weight: 500; letter-spacing: -.02em; }
+.tcc-nl--strip .tcc-nl__title { margin: .9rem 0 .6rem; max-width: 18ch; font-size: clamp(1.75rem, 2.6vw, 2.5rem); line-height: 1.08; }
+.tcc-nl--strip .tcc-nl__intro { margin: 0; font-size: .9rem; opacity: .6; }
+.tcc-nl__form--collapse .tcc-nl__row { flex-direction: row; gap: 0; align-items: center; border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent); transition: border-color .2s; }
+.tcc-nl__form--collapse .tcc-nl__row:focus-within { border-color: var(--nl-accent); }
+.tcc-nl__form--collapse .tcc-nl__input { height: 3.5rem; padding: 0; border: 0; border-radius: 0; font-size: 1.125rem; box-shadow: none; }
+.tcc-nl__form--collapse .tcc-nl__input:focus { box-shadow: none; }
+.tcc-nl__form--collapse .tcc-nl__btn { display: inline-flex; align-items: center; gap: .6rem; width: auto; height: 3.5rem; padding: 0 0 0 1rem; color: inherit; background: none; font-weight: 500; }
+.tcc-nl__form--collapse .tcc-nl__btn:hover { transform: none; }
+.tcc-nl__btn-arrow { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; color: #fff; background: var(--nl-accent); transition: transform .25s var(--ease-tcc, ease); }
+.tcc-nl__form--collapse .tcc-nl__btn:hover .tcc-nl__btn-arrow { transform: translateX(3px); }
+.tcc-nl__form--collapse .tcc-nl__consent { max-height: 0; margin-top: 0; opacity: 0; overflow: hidden; transition: max-height .35s var(--ease-tcc, ease), opacity .25s, margin .35s; }
+.tcc-nl__form--collapse.is-open .tcc-nl__consent { max-height: 12rem; margin-top: .85rem; opacity: .75; }
+@media (max-width: 991px) { .tcc-nl--strip { grid-template-columns: 1fr; gap: 1.25rem; } }
+@media (max-width: 479px) { .tcc-nl__form--collapse .tcc-nl__btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
