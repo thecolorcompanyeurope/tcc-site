@@ -16,6 +16,14 @@ for f in src/css/*.css; do
     || { echo "Unbalanced { } in $f"; fail=1; }
 done
 
+# Webflow registered scripts: valid JS and within Webflow's 2,000-character limit.
+for f in webflow/registered-scripts/*.js; do
+  [ -e "$f" ] || continue
+  node --check "$f" 2>/dev/null || { echo "JS syntax error in $f"; node --check "$f"; fail=1; }
+  n=$(wc -c < "$f" | tr -d ' '); [ "$n" -le 2000 ] || { echo "$f is $n characters; Webflow allows 2000"; fail=1; }
+done
+python3 -c "import json;json.load(open('webflow/registered-scripts.json'))" 2>/dev/null || { echo "webflow/registered-scripts.json is not valid JSON"; fail=1; }
+
 # dist/ must be the build of the current src/ (banner line ignored).
 tmp=$(mktemp -d)
 cp -R src build.py "$tmp"/ && mkdir "$tmp/dist"

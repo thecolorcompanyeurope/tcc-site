@@ -1,6 +1,6 @@
 # tcc-site
 
-Custom JS/CSS for www.thecolorcompany.pl (Webflow site `6ab9095d71adf53e60a4ef3a`). Webflow loads `dist/tcc.js` and `dist/tcc.css` from jsDelivr at a pinned tag with SRI hashes. README has the file map and release steps.
+Custom JS/CSS for www.thecolorcompany.pl (Webflow site `6ab9095d71adf53e60a4ef3a`). Webflow loads `dist/tcc.js` and `dist/tcc.css` from jsDelivr at a pinned tag with SRI hashes. README has the file map and release steps. `webflow/` is a snapshot of everything else in Webflow's custom code (head/footer blocks and the 15 registered scripts); keep it in step with Webflow.
 
 Business context, decisions and status live in the vault, not here:
 `~/Desktop/Melik's Vault/02 - Projects/The Color Company/STATE.md` and `.../Claude Design Build/`.
