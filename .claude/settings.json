@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/dist/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/scripts/check.sh)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git stash drop*)",
+      "Bash(git push --delete *)",
+      "Bash(git push origin --delete *)",
+      "Bash(git tag -d *)",
+      "Bash(gh repo delete *)"
+    ],
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(git push origin main*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/on-stop.sh\"" }
+        ]
+      }
+    ]
+  }
+}
