@@ -1,0 +1,51 @@
+.ml-split_knob::after{content:'';position:absolute;z-index:1;width:100%;height:100%;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:100em;opacity:1;border:1px solid #fff;transition:all .4s cubic-bezier(.35,1,.6,1)}
+.ml-split_handle:hover .ml-split_knob::after{width:130%;height:130%;opacity:.5}
+.ml-split img::selection{background:none}
+</style>
+<script>
+(function(){
+if(window.__mlSplitter)return;window.__mlSplitter=true;
+function initBeforeAfterSplitSlider() {
+  const splitters = document.querySelectorAll('[data-splitter="wrap"]');
+
+  const setupSplitter = (splitter) => {
+    const handle = splitter.querySelector('[data-splitter="handle"]');
+    const after = splitter.querySelector('[data-splitter="after"]');
+
+    let bounds = splitter.getBoundingClientRect();
+    let currentPercent = parseFloat(splitter.getAttribute('data-splitter-initial')) || 50;
+
+    const setPositions = (percent) => {
+      bounds = splitter.getBoundingClientRect();
+      const positionX = (percent / 100) * bounds.width;
+      gsap.set(handle, { x: positionX, left: "unset" });
+      gsap.set(after, { clipPath: `inset(0 0 0 ${percent}%)` });
+    };
+
+    setPositions(currentPercent);
+
+    Draggable.create(handle, {
+      type: 'x',
+      bounds: splitter,
+      cursor: 'ew-resize',
+      activeCursor: 'grabbing',
+      onDrag() {
+        currentPercent = (this.x / bounds.width) * 100;
+        gsap.set(after, { clipPath: `inset(0 0 0 ${currentPercent}%)` });
+      }
+    });
+
+    window.addEventListener('resize', () => setPositions(currentPercent));
+  };
+
+  splitters.forEach(setupSplitter);
+}
+document.addEventListener("DOMContentLoaded", () => {
+  if (!document.querySelector('[data-splitter="wrap"]') || !window.gsap) return;
+  const s = document.createElement("script");
+  s.src = "https://cdn.prod.website-files.com/gsap/3.15.0/Draggable.min.js";
+  s.onload = () => { gsap.registerPlugin(Draggable); initBeforeAfterSplitSlider(); };
+  document.head.appendChild(s);
+});
+})();
+</script>
