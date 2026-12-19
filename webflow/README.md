@@ -15,3 +15,7 @@ Rules that aren't visible in the code:
 - Consent: GA, Brevo and Meta only load through ConsentMode/CookieBanner. Never paste a vendor's raw snippet into head/footer.
 
 Page-level embeds still live in the vault (`The Color Company/Claude Design Build/Site code/`) until each is confirmed live.
+
+## Page-level code
+
+Code on single pages (page head code, Embed elements) is in `pages/`, with the live `llms.txt`. See `pages/README.md`.

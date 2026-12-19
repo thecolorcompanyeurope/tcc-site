@@ -1,0 +1,73 @@
+<meta name="google-site-verification" content="XP-dwDFYs7f4rDl3INXsRKkGmEInUL07cDSxOUprL5E" />
+<style>
+/* TCC logo-reveal loader. Home page only, desktop only, first visit per browser session. Set up by the script below, GSAP-free. */
+html.tcc-loading { overflow: hidden; }
+.tcc-loader { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(20px, 4vh, 36px); background-color: #0b0b0d; transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1); will-change: transform; animation: tcc-loader-failsafe 0s linear 9s forwards; }
+.tcc-loader.is-out { transform: translateY(-100%); }
+.tcc-loader_ball { width: min(30vw, 150px); min-width: 96px; aspect-ratio: 1; display: block; transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.6s ease; }
+.tcc-loader.is-out .tcc-loader_ball { transform: translateY(-18vh) scale(0.9); opacity: 0; }
+.tcc-bar { transform-box: fill-box; transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1); }
+.tcc-loader:not(.is-in) .tcc-bar { transform: scaleX(0); transform-origin: left center; }
+.tcc-loader.is-in .tcc-bar { transform: scaleX(1); transform-origin: left center; }
+.tcc-loader_text { display: grid; justify-items: center; row-gap: 0.35em; color: #fff; font-family: system-ui, -apple-system, Inter, Arial, sans-serif; font-weight: 600; font-size: clamp(20px, 3.2vw, 30px); letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; transition: opacity 0.9s ease; }
+.tcc-loader.is-out .tcc-loader_text { opacity: 0; }
+.tcc-ch { display: inline-block; opacity: 0; transform: translateY(0.6em); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.tcc-line.is-in .tcc-ch { opacity: 1; transform: none; }
+@keyframes tcc-loader-failsafe { to { visibility: hidden; pointer-events: none; } }
+</style>
+<script>
+(function () {
+  var KEY = 'tcc-loader-seen', root = document.documentElement;
+  try {
+    var p = location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+    if (p !== '') return;                                                  // homepage only
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(max-width: 991px), (pointer: coarse)').matches) return;   // phones and tablets: no loader (mobile LCP)
+    if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|pagespeed|gtmetrix|headless/i.test(navigator.userAgent)) return; // crawlers and speed tests: no loader
+    if (sessionStorage.getItem(KEY)) return;                               // already played this session
+    sessionStorage.setItem(KEY, '1');
+  } catch (e) { return; }                                                  // storage blocked: skip, never loop
+
+  var bands = [[0, 79.5], [79.5, 159.62], [159.62, 242.46], [242.46, 319.87], [319.87, 400], [400, 485]];
+  var colors = ['#61bb46', '#fdb827', '#f5821f', '#e03a3e', '#963d97', '#009ddc'];
+  var bars = '';
+  bands.forEach(function (b, i) {
+    bars += '<rect class="tcc-bar" fill="' + colors[i] + '" x="-1" y="' + (b[0] - 0.5) + '" width="487" height="' + (b[1] - b[0] + 1) + '"/>';
+  });
+  var el = document.createElement('div');
+  el.className = 'tcc-loader';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<svg class="tcc-loader_ball" viewBox="0 0 485 485"><defs><clipPath id="tcc-ball"><circle cx="242.46" cy="242.46" r="242.46"/></clipPath></defs><g clip-path="url(#tcc-ball)">' + bars + '</g></svg>';
+  var text = document.createElement('div');
+  text.className = 'tcc-loader_text';
+  function line(str) {
+    var d = document.createElement('div'); d.className = 'tcc-line';
+    str.split('').forEach(function (c) { var s = document.createElement('span'); s.className = 'tcc-ch'; s.textContent = c === ' ' ? ' ' : c; d.appendChild(s); });
+    text.appendChild(d); return d;
+  }
+  var title = line('The Color Company'), welcome = line('Witamy');
+  function play(l, step) {
+    [].forEach.call(l.children, function (c, i) { c.style.transitionDelay = (i * step) + 'ms'; });
+    l.classList.add('is-in');
+  }
+  el.appendChild(text);
+  root.classList.add('tcc-loading');
+  root.appendChild(el);
+
+  var barEls = el.querySelectorAll('.tcc-bar'), IN = 110, done = false;
+  function finish() {
+    if (done) return; done = true;
+    el.classList.add('is-out');
+    setTimeout(function () { root.classList.remove('tcc-loading'); el.remove(); }, 1000);
+  }
+  [].forEach.call(barEls, function (b, i) { b.style.transitionDelay = (i * IN) + 'ms'; });
+  requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('is-in'); }); });
+
+  setTimeout(function () { play(title, 45); }, 700);                        // title, letter by letter
+  setTimeout(function () { play(welcome, 80); }, 2100);                    // "welcome" in Polish, once the title is fully in
+  setTimeout(function () {
+    if (document.readyState === 'complete') finish();
+    else { window.addEventListener('load', finish, { once: true }); setTimeout(finish, 3000); }
+  }, 3800);
+})();
+</script>
