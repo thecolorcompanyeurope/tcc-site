@@ -34,6 +34,7 @@
     'DGI·d.gen · centrum demo': 'DGI-d.gen · demo center', 'strefa maszyn': 'machine area', 'hala demonstracyjna': 'demo hall', 'w budowie': 'under construction',
     'Rysunek techniczny: hala centrum demonstracyjnego DGI-d.gen w budowie, z dźwigiem i rusztowaniem': 'Technical drawing: the DGI-d.gen demo center under construction, with a crane and scaffolding',
     'Pokaż więcej': 'Show more',
+    'Oferta · Wsparcie serwisowe': 'What we offer · Supplier gone', 'Wysyłanie…': 'Uploading…',
     'Skopiuj adres': 'Copy address', 'Skopiowano!': 'Copied!',
     /* Forms and company page */
     'Czego potrzebujesz?': 'What do you need?',
