@@ -1,6 +1,6 @@
 {
   "site_id": "6ab9095d71adf53e60a4ef3a",
-  "note": "Scripts applied site-wide, in Webflow's order (order matters: re-send the whole list with set_site_scripts after any change). Snapshot 2026-12-19; Webflow last updated the list 2026-11-13.",
+  "note": "Scripts applied site-wide, in Webflow's order (order matters: re-send the whole list with set_site_scripts after any change). Snapshot 2026-12-23; Webflow last updated the list 2026-12-23.",
   "applied": [
     {
       "id": "footerparallax",
@@ -17,18 +17,11 @@
       "file": "registered-scripts/sitepatches-1.0.2.js"
     },
     {
-      "id": "cookiebannersetup",
-      "displayName": "CookieBannerSetup",
-      "version": "1.0.0",
-      "location": "footer",
-      "file": "registered-scripts/cookiebannersetup-1.0.0.js"
-    },
-    {
       "id": "cookiebanner",
       "displayName": "CookieBanner",
-      "version": "2.3.0",
+      "version": "3.0.0",
       "location": "footer",
-      "file": "registered-scripts/cookiebanner-2.3.0.js"
+      "file": "registered-scripts/cookiebanner-3.0.0.js"
     },
     {
       "id": "brevotracker",
@@ -82,9 +75,9 @@
     {
       "id": "consentmode",
       "displayName": "ConsentMode",
-      "version": "2.2.0",
+      "version": "3.0.0",
       "location": "header",
-      "file": "registered-scripts/consentmode-2.2.0.js"
+      "file": "registered-scripts/consentmode-3.0.0.js"
     },
     {
       "id": "leadevent",
