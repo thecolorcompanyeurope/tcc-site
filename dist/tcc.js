@@ -1,4 +1,4 @@
-/*! TCC site bundle v1.7.0, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
+/*! TCC site bundle v1.7.1, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
 
 /* ---- src/js/04-lang-text.js ---- */
 /* 04-lang-text.js: English for text the localization API cannot reach (aria-labels, static image alts, photo captions).
@@ -290,6 +290,7 @@ window.tccLangText = {
     'DGI·d.gen · centrum demo': 'DGI-d.gen · demo center', 'strefa maszyn': 'machine area', 'hala demonstracyjna': 'demo hall', 'w budowie': 'under construction',
     'Rysunek techniczny: hala centrum demonstracyjnego DGI-d.gen w budowie, z dźwigiem i rusztowaniem': 'Technical drawing: the DGI-d.gen demo center under construction, with a crane and scaffolding',
     'Pokaż więcej': 'Show more',
+    'Oferta · Wsparcie serwisowe': 'What we offer · Supplier gone', 'Wysyłanie…': 'Uploading…',
     'Skopiuj adres': 'Copy address', 'Skopiowano!': 'Copied!',
     /* Forms and company page */
     'Czego potrzebujesz?': 'What do you need?',
