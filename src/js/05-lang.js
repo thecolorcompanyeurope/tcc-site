@@ -34,6 +34,20 @@
     'DGI·d.gen · centrum demo': 'DGI-d.gen · demo center', 'strefa maszyn': 'machine area', 'hala demonstracyjna': 'demo hall', 'w budowie': 'under construction',
     'Rysunek techniczny: hala centrum demonstracyjnego DGI-d.gen w budowie, z dźwigiem i rusztowaniem': 'Technical drawing: the DGI-d.gen demo center under construction, with a crane and scaffolding',
     'Pokaż więcej': 'Show more',
+    'Skopiuj adres': 'Copy address', 'Skopiowano!': 'Copied!',
+    /* Forms and company page */
+    'Czego potrzebujesz?': 'What do you need?',
+    'Obecne potrzeby druku (możesz zaznaczyć kilka)': 'What you print now (choose as many as apply)',
+    'Dodaj zdjęcie: przód': 'Add photo: front',
+    'Dodaj zdjęcie: tył': 'Add photo: back',
+    'Dodaj zdjęcie: lewa strona': 'Add photo: left side',
+    'Dodaj zdjęcie: prawa strona': 'Add photo: right side',
+    'Dodaj zdjęcie testu dysz': 'Add a photo of the nozzle check',
+    'JPG lub PNG, do 10 MB.': 'JPG or PNG, up to 10 MB.',
+    '25 lat doświadczenia na hali produkcyjnej': 'Our team has 25 years of experience on production floors',
+    '5 marek pokrywających każdą skalę produkcji': '5 brands for every scale of production',
+    'Centrum demonstracyjne 2800 m² w Łodzi': '2,800 m² demo center in Łódź',
+    'Zespoły w Polsce i Niemczech, lokalny serwis': 'Service in Poland and nearby European countries',
     /* Supplies and service pages: spec rows, captions */
     'Autoryzowany serwis': 'Authorized service',
     'Rodzaje': 'Types',
@@ -160,6 +174,9 @@
       if (h.indexOf(SITE + '/') === 0) h = h.slice(SITE.length);
       if (t && /^#./.test(h) && h !== '#formularz' && !a.hasAttribute('data-topic')) h = '/kontakt?temat=' + t + '#formularz';
       if (a.textContent.trim() === 'See the back' && d.getElementById('probki')) h = '#probki', a.setAttribute('href', h);
+      /* The trade show form is Polish and the show is over: English visitors get the contact form */
+      if (/^\/targi\?/.test(h)) h = '/kontakt?temat=' + (t || 'wycena') + '#formularz';
+      if (/^\/trade-show/.test(h) && a.textContent.trim() === 'EN') { a.remove(); return; }
       if (/^\//.test(h)) a.setAttribute('href', url(h));
     });
     d.querySelectorAll('.gallery_caption-line, .home-statement_caption').forEach(function (e) { var v = ATTRS[e.textContent.replace(/\s+/g, ' ').trim()]; if (v) e.textContent = v; });

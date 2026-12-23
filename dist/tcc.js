@@ -197,7 +197,60 @@ window.tccLangText = {
   "Kartony z płynem czyszczącym d.gen CL-1KR": "Boxes of d.gen CL-1KR cleaning fluid",
   "Płyn penetrujący d.gen Stylish Liquid do głowic Ricoh": "d.gen Stylish Liquid penetration liquid for Ricoh printheads",
   "Butelki płynu czyszczącego d.gen CL-1000Z na półce magazynu": "Bottles of d.gen CL-1000Z cleaning fluid on a warehouse shelf",
-  "Santander Leasing, leasing drukarek tekstylnych": "Santander Leasing, textile printer leasing"
+  "Santander Leasing, leasing drukarek tekstylnych": "Santander Leasing, textile printer leasing",
+  "Filtruj według kategorii": "Filter by category",
+  "Hala produkcyjna drukarni tekstylnej z maszynami The Color Company": "Textile print shop floor with machines from The Color Company",
+  "Instalacja pierwszej drukarki tekstylnej na hali": "Installing a first textile printer on the floor",
+  "Przemysłowa drukarka tekstylna w produkcji": "Industrial textile printer in production",
+  "Próbki tkanin zadrukowanych w nowej technologii": "Fabric samples printed with a new technology",
+  "Inżynier The Color Company diagnozuje drukarkę tekstylną": "A Color Company engineer diagnosing a textile printer",
+  "Instalacja drukarki tekstylnej na hali nowej drukarni": "Installing a textile printer at a new print shop",
+  "Przemysłowa drukarka tekstylna drukująca kolorowy wzór na tkaninie": "Industrial textile printer printing a colorful pattern on fabric",
+  "Panele tkanin z wydrukiem próbnym w nowej technologii": "Fabric panels with a test print in a new technology",
+  "Druk bezpośredni na tkaninie": "Direct-to-fabric printing",
+  "Sublimacja": "Dye sublimation",
+  "DTF (direct to film)": "DTF (direct-to-film)",
+  "DTF (direct to film) · Fedar": "DTF (direct-to-film) · Fedar",
+  "Centrum demonstracyjne The Color Company w Łodzi": "The Color Company demo center in Łódź",
+  "Marek Szczerba, CEO The Color Company": "Marek Szczerba, CEO of The Color Company",
+  "Centrum demonstracyjne The Color Company": "The Color Company demo center",
+  "Artemis Grande z bliska, podawanie tkaniny": "Artemis Grande close up, fabric feeding",
+  "Artemis Grande, widok od tyłu": "Artemis Grande, back view",
+  "Artemis Grande, widok od tyłu z lewej strony": "Artemis Grande, back view from the left",
+  "Artemis Grande, widok pod kątem z przodu": "Artemis Grande, front view at an angle",
+  "Artemis Grande, widok pod kątem z wysoka": "Artemis Grande, angled view from above",
+  "Artemis Grande, widok z góry": "Artemis Grande, top view",
+  "Artemis Grande, widok z przodu": "Artemis Grande, front view",
+  "DGI-d.gen Artemis Grande, widok z przodu": "DGI-d.gen Artemis Grande, front view",
+  "Flagi reklamowe na masztach przy stadionie": "Advertising flags on poles by a stadium",
+  "Lico i rewers tkaniny zadrukowanej bez SPC": "Front and back of fabric printed without SPC",
+  "Lico i rewers tkaniny zadrukowanej z SPC": "Front and back of fabric printed with SPC",
+  "Linia produkcyjna z drukarką Artemis Grande, widok z boku": "Production line with the Artemis Grande printer, side view",
+  "Schemat: atrament wnika przez cały splot z SPC": "Diagram: with SPC the ink goes through the whole weave",
+  "Schemat: atrament zostaje na powierzchni splotu bez SPC": "Diagram: without SPC the ink stays on the surface of the weave",
+  "Stoisko targowe ze ścianek tekstylnych i podwieszenia": "Trade show booth with textile walls and hanging displays",
+  "Tkanina z poliestru z płynnym przejściem kolorów": "Polyester fabric with a smooth color gradient",
+  "Zadrukowany dywan o grubym runie z geometrycznym wzorem": "Printed thick-pile carpet with a geometric pattern",
+  "Zadrukowany dywan z geometrycznym wzorem": "Printed carpet with a geometric pattern",
+  "Zasłony i poduszki z nadrukiem w salonie": "Printed curtains and cushions in a living room",
+  "Atexco VEGA iX5 2664": "Atexco Vega X5 (iX5)",
+  "Atexco Model X Pro · DGI·d.gen Poseidon II": "Atexco Model X Pro · DGI-d.gen Poseidon II",
+  "DGI·d.gen Artemis Grande": "DGI-d.gen Artemis Grande",
+  "DGI·d.gen Iris + Diferro DL": "DGI-d.gen Iris + Diferro DL",
+  "DGI·d.gen Teleios Omni Pro": "DGI-d.gen Teleios Omni Pro",
+  "Dlaczego Fedar FDA3? Szczegóły": "Why Fedar FDA3? Details",
+  "Dlaczego DGI·d.gen Iris + Diferro DL? Szczegóły": "Why DGI-d.gen Iris + Diferro DL? Details",
+  "Dlaczego DGI·d.gen Teleios Omni Pro? Szczegóły": "Why DGI-d.gen Teleios Omni Pro? Details",
+  "Dlaczego Atexco Model X Pro · DGI·d.gen Poseidon II? Szczegóły": "Why Atexco Model X Pro · DGI-d.gen Poseidon II? Details",
+  "Dlaczego Atexco VEGA iX5 2664? Szczegóły": "Why Atexco Vega X5 (iX5)? Details",
+  "Dlaczego DGI·d.gen Artemis Grande? Szczegóły": "Why DGI-d.gen Artemis Grande? Details",
+  "Dlaczego Diferro DP / DM? Szczegóły": "Why Diferro DP / DM? Details",
+  "Dlaczego DTF (direct to film)? Szczegóły": "Why DTF (direct-to-film)? Details",
+  "Dlaczego Druk bezpośredni na tkaninie? Szczegóły": "Why Direct-to-fabric printing? Details",
+  "Dlaczego Sublimacja? Szczegóły": "Why Dye sublimation? Details",
+  "Mapa: ul. Henryka Sienkiewicza 85/87, 90-057 Łódź": "Map: ul. Henryka Sienkiewicza 85/87, 90-057 Łódź, Poland",
+  "Mapa: ul. Józefa Piłsudskiego 145D, 92-301 Łódź": "Map: ul. Józefa Piłsudskiego 145D, 92-301 Łódź, Poland",
+  "Mapa: Skórzewo 5, 77-300 Człuchów": "Map: Skórzewo 5, 77-300 Człuchów, Poland"
 };;
 
 /* ---- src/js/05-lang.js ---- */
@@ -237,6 +290,20 @@ window.tccLangText = {
     'DGI·d.gen · centrum demo': 'DGI-d.gen · demo center', 'strefa maszyn': 'machine area', 'hala demonstracyjna': 'demo hall', 'w budowie': 'under construction',
     'Rysunek techniczny: hala centrum demonstracyjnego DGI-d.gen w budowie, z dźwigiem i rusztowaniem': 'Technical drawing: the DGI-d.gen demo center under construction, with a crane and scaffolding',
     'Pokaż więcej': 'Show more',
+    'Skopiuj adres': 'Copy address', 'Skopiowano!': 'Copied!',
+    /* Forms and company page */
+    'Czego potrzebujesz?': 'What do you need?',
+    'Obecne potrzeby druku (możesz zaznaczyć kilka)': 'What you print now (choose as many as apply)',
+    'Dodaj zdjęcie: przód': 'Add photo: front',
+    'Dodaj zdjęcie: tył': 'Add photo: back',
+    'Dodaj zdjęcie: lewa strona': 'Add photo: left side',
+    'Dodaj zdjęcie: prawa strona': 'Add photo: right side',
+    'Dodaj zdjęcie testu dysz': 'Add a photo of the nozzle check',
+    'JPG lub PNG, do 10 MB.': 'JPG or PNG, up to 10 MB.',
+    '25 lat doświadczenia na hali produkcyjnej': 'Our team has 25 years of experience on production floors',
+    '5 marek pokrywających każdą skalę produkcji': '5 brands for every scale of production',
+    'Centrum demonstracyjne 2800 m² w Łodzi': '2,800 m² demo center in Łódź',
+    'Zespoły w Polsce i Niemczech, lokalny serwis': 'Service in Poland and nearby European countries',
     /* Supplies and service pages: spec rows, captions */
     'Autoryzowany serwis': 'Authorized service',
     'Rodzaje': 'Types',
@@ -363,6 +430,9 @@ window.tccLangText = {
       if (h.indexOf(SITE + '/') === 0) h = h.slice(SITE.length);
       if (t && /^#./.test(h) && h !== '#formularz' && !a.hasAttribute('data-topic')) h = '/kontakt?temat=' + t + '#formularz';
       if (a.textContent.trim() === 'See the back' && d.getElementById('probki')) h = '#probki', a.setAttribute('href', h);
+      /* The trade show form is Polish and the show is over: English visitors get the contact form */
+      if (/^\/targi\?/.test(h)) h = '/kontakt?temat=' + (t || 'wycena') + '#formularz';
+      if (/^\/trade-show/.test(h) && a.textContent.trim() === 'EN') { a.remove(); return; }
       if (/^\//.test(h)) a.setAttribute('href', url(h));
     });
     d.querySelectorAll('.gallery_caption-line, .home-statement_caption').forEach(function (e) { var v = ATTRS[e.textContent.replace(/\s+/g, ' ').trim()]; if (v) e.textContent = v; });
@@ -437,6 +507,14 @@ window.tccLangText = {
       i.setAttribute('data-name', 'Potrzeba'); i.setAttribute('data-topic', topic);
       i.className = 'w-form-formradioinput form_chip-input w-radio-input';
       l.insertBefore(i, l.firstChild);
+    });
+    /* Same for the trade-in form, whose choices are checkboxes without a "for", in a fixed order */
+    var need = ['Sublimacja', 'Druk-bezposredni', 'DTF', 'Szyldy-i-grafika', 'Reklama', 'Inne'];
+    var trade = d.getElementById('tr-kraj') && d.getElementById('tr-kraj').form;
+    if (trade) trade.querySelectorAll('.form_chips > label.form_chip').forEach(function (l, n) {
+      if (l.querySelector('input') || !need[n]) return;
+      l.querySelectorAll('label').forEach(function (x) { x.remove(); });
+      l.insertAdjacentHTML('afterbegin', '<label class="w-checkbox form_chip-input"><input type="checkbox" id="potrzeby-' + n + '" name="Potrzeby-' + need[n] + '" data-name="Potrzeby-' + need[n] + '" class="w-checkbox-input"></label>');
     });
     d.querySelectorAll('form option').forEach(option);
     d.querySelectorAll('form [placeholder]').forEach(function (e) { var v = tr(e.placeholder); if (v) e.placeholder = v; });

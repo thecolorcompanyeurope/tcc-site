@@ -36,6 +36,14 @@
       i.className = 'w-form-formradioinput form_chip-input w-radio-input';
       l.insertBefore(i, l.firstChild);
     });
+    /* Same for the trade-in form, whose choices are checkboxes without a "for", in a fixed order */
+    var need = ['Sublimacja', 'Druk-bezposredni', 'DTF', 'Szyldy-i-grafika', 'Reklama', 'Inne'];
+    var trade = d.getElementById('tr-kraj') && d.getElementById('tr-kraj').form;
+    if (trade) trade.querySelectorAll('.form_chips > label.form_chip').forEach(function (l, n) {
+      if (l.querySelector('input') || !need[n]) return;
+      l.querySelectorAll('label').forEach(function (x) { x.remove(); });
+      l.insertAdjacentHTML('afterbegin', '<label class="w-checkbox form_chip-input"><input type="checkbox" id="potrzeby-' + n + '" name="Potrzeby-' + need[n] + '" data-name="Potrzeby-' + need[n] + '" class="w-checkbox-input"></label>');
+    });
     d.querySelectorAll('form option').forEach(option);
     d.querySelectorAll('form [placeholder]').forEach(function (e) { var v = tr(e.placeholder); if (v) e.placeholder = v; });
     d.querySelectorAll('form input[type="submit"]').forEach(function (e) {
