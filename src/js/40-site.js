@@ -194,14 +194,14 @@
     document.querySelectorAll('[data-copy-email]').forEach(function (button) {
       function reset() {
         button.removeAttribute('data-copy-button');
-        button.setAttribute('aria-label', 'Skopiuj email do schowka');
+        button.setAttribute('aria-label', window.tccLang.t('Skopiuj email do schowka', 'Copy the email address'));
       }
       button.addEventListener('click', function (e) {
         if (!navigator.clipboard) return;
         e.preventDefault();
         navigator.clipboard.writeText(button.getAttribute('data-copy-email')).then(function () {
           button.setAttribute('data-copy-button', 'copied');
-          button.setAttribute('aria-label', 'Email skopiowany do schowka');
+          button.setAttribute('aria-label', window.tccLang.t('Email skopiowany do schowka', 'Email address copied'));
         });
       });
       button.addEventListener('mouseleave', function () { reset(); button.blur(); });

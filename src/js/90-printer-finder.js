@@ -9,7 +9,9 @@
   var app = document.querySelector('[data-pf-app]');
   if (!app) return;
 
+  var EN = window.tccLang.en, L = window.tccLang.t;
   var MAT = { cot: 'Bawełna', pol: 'Poliester', lin: 'Len', vis: 'Wiskoza', sil: 'Jedwab', mix: 'Mieszanki', ad: 'Folie i podłoża reklamowe', other: 'Inny materiał' };
+  if (EN) MAT = { cot: 'Cotton', pol: 'Polyester', lin: 'Linen', vis: 'Viscose', sil: 'Silk', mix: 'Blends', ad: 'Films and signage media', other: 'Another material' };
   var JOB = {
     roll: ['Materiał z roli', 'Tkaniny i dzianiny przed szyciem lub konfekcją'],
     shirt: ['Gotowa odzież', 'Transfery na koszulki, bluzy i torby'],
@@ -18,6 +20,15 @@
     uv: ['Lightboxy (backlit)', 'Dwustronny druk UV do podświetlenia'],
     eco: ['Grafika reklamowa', 'Folie i bannery pod atrament ekosolwentowy'],
     review: ['Inne zastosowanie', 'Ocenimy materiał i proces indywidualnie']
+  };
+  if (EN) JOB = {
+    roll: ['Fabric on the roll', 'Woven and knit fabric before cutting and sewing'],
+    shirt: ['Finished garments', 'Transfers for T-shirts, sweatshirts and bags'],
+    flag: ['Flags and textile signage', 'Single-sided printing on polyester'],
+    dual: ['Two different images', 'A separate print on each side of the polyester'],
+    uv: ['Lightboxes (backlit)', 'Double-sided UV printing for backlighting'],
+    eco: ['Signage graphics', 'Films and banners for eco-solvent ink'],
+    review: ['Something else', 'We look at your material and process one by one']
   };
   var JOBS = { cot: ['roll', 'shirt'], pol: ['roll', 'shirt', 'flag', 'dual'], lin: ['roll'], vis: ['roll'], sil: ['roll'], mix: ['shirt'], ad: ['uv', 'eco'], other: [] };
   var TECH = {
@@ -34,7 +45,21 @@
     auto: ['Pomóż mi wybrać', 'Pokażemy wszystkie pasujące technologie.'],
     review: ['Potrzebuję konsultacji', 'Materiał lub wykończenie wymaga sprawdzenia.']
   };
-  var CONTACT = '/kontakt?temat=inzynier';
+  if (EN) TECH = {
+    sub: ['Dye sublimation (transfer)', 'Print on paper, then transfer in a calender. Light polyester.'],
+    disp: ['Disperse printing', 'Straight onto polyester, then fixing.'],
+    poly: ['Direct sublimation', 'Print on polyester without paper, then fixing.'],
+    dual: ['Double-sided printing', 'Both sides of the polyester in one machine.'],
+    film: ['DTF', 'Print on film, powder, curing and a heat press.'],
+    pig: ['Pigment', 'Print on cotton with heat fixing.'],
+    react: ['Reactive printing', 'Fabric preparation, steaming and washing.'],
+    acid: ['Acid printing', 'Silk prepared for printing, steaming and washing.'],
+    uv: ['UV LED', 'Double-sided printing on backlit media.'],
+    eco: ['Eco-solvent', 'Films and banners that take eco-solvent ink.'],
+    auto: ['Help me choose', 'We show every technology that fits.'],
+    review: ['I need advice', 'Your material or finish needs a check first.']
+  };
+  var CONTACT = window.tccLang.url('/kontakt?temat=inzynier');
   var MAIL = 'biuro@thecolorcompany.pl';
   var SHOW = 6; /* other suitable printers shown before "Pokaż wszystkie" */
 
@@ -47,7 +72,7 @@
 
   /* ---- parsing ---- */
   function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
-  function fmt(v) { return v.toLocaleString('pl-PL', { maximumFractionDigits: 1 }); }
+  function fmt(v) { return v.toLocaleString(L('pl-PL', 'en-US'), { maximumFractionDigits: 1 }); }
   function num(s) { s = String(s == null ? '' : s).trim(); return /^\d+(?:[,.]\d+)?$/.test(s) ? Number(s.replace(',', '.')) : NaN; }
   function fold(s) {
     return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
@@ -83,7 +108,7 @@
     function read(k) { var n = node(k); return n ? n.textContent.trim() : ''; }
     var n = read('name'), slug = read('slug');
     var base = row.closest('[data-pf-base]');
-    var url = slug ? (base ? base.getAttribute('data-pf-base') : '/drukarki/') + slug : '';
+    var url = slug ? window.tccLang.url((base ? base.getAttribute('data-pf-base') : '/drukarki/') + slug) : '';
     function fail(why) { return { n: n || '(bez nazwy)', error: why }; }
     if (!n || !url) return fail('Brak nazwy lub sluga');
     var ws = widths(read('width'));
@@ -220,7 +245,7 @@
   }
 
   /* ---- view ---- */
-  function unitLabel() { return a.unit === 'mb' ? 'mb' : 'm²'; }
+  function unitLabel() { return a.unit === 'mb' ? L('mb', 'm') : 'm²'; }
   function title(t) { return typeof t === 'string' ? t : t[0]; }
   function sub(t) { return typeof t === 'string' ? '' : t[1]; }
   function brand(n) { var m = n.match(/^(atexco|dgi|fedar|hanzer)/i); return m ? (m[1].length === 3 ? m[1].toUpperCase() : m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase()) : ''; }
@@ -229,9 +254,9 @@
     return href ? '<a class="pf_button" href="' + esc(href) + '">' + inner + '</a>' : '<button type="' + (act === 'go' ? 'submit' : 'button') + '" class="pf_button" data-pf-act="' + act + '">' + inner + '</button>';
   }
   function passOpts() {
-    var o = { any: ['Dobierz automatycznie', 'Najwolniejszy tryb, który wystarcza (bez 1-pass)'] };
+    var o = { any: [L('Dobierz automatycznie', 'Choose for me'), L('Najwolniejszy tryb, który wystarcza (bez 1-pass)', 'The slowest mode that is fast enough (no 1-pass)')] };
     [1, 2, 3, 4, 6, 8].forEach(function (n) { o[n + '-pass'] = n + '-pass'; });
-    if (routes(a).some(function (x) { return ['pig', 'react', 'disp', 'acid'].indexOf(x) > -1; })) o['single-pass'] = ['Single Pass', 'Linia przemysłowa'];
+    if (routes(a).some(function (x) { return ['pig', 'react', 'disp', 'acid'].indexOf(x) > -1; })) o['single-pass'] = ['Single Pass', L('Linia przemysłowa', 'Industrial line')];
     return o;
   }
   function defs() {
@@ -240,20 +265,20 @@
     var techs = a.job && a.job !== 'review' && rs.length ? rs.concat(rs.length > 1 ? ['auto'] : [], ['review']) : [];
     var po = passOpts();
     return {
-      mat: { label: 'Materiał', ph: 'Wybierz materiał', dict: MAT, keys: Object.keys(MAT) },
-      job: { label: 'Zastosowanie', ph: a.mat ? 'Wybierz zastosowanie' : 'Najpierw wybierz materiał', dict: JOB, keys: jobs },
-      tech: { label: 'Technologia', ph: a.job ? 'Wybierz technologię' : 'Najpierw wybierz zastosowanie', dict: TECH, keys: techs },
-      pass: { label: 'Tryb druku', dict: po, keys: Object.keys(po) },
-      unit: { label: 'Jednostka', dict: { m2: ['m²', 'Metry kwadratowe'], mb: ['mb', 'Metry bieżące'] }, keys: ['m2', 'mb'] },
-      margin: { label: 'Zapas wydajności', dict: { '0': 'Bez zapasu', '10': '10%', '20': ['20%', 'Zalecane'], '30': '30%', '50': '50%' }, keys: ['0', '10', '20', '30', '50'] }
+      mat: { label: L('Materiał', 'Material'), ph: L('Wybierz materiał', 'Choose a material'), dict: MAT, keys: Object.keys(MAT) },
+      job: { label: L('Zastosowanie', 'Application'), ph: a.mat ? L('Wybierz zastosowanie', 'Choose an application') : L('Najpierw wybierz materiał', 'Choose a material first'), dict: JOB, keys: jobs },
+      tech: { label: L('Technologia', 'Technology'), ph: a.job ? L('Wybierz technologię', 'Choose a technology') : L('Najpierw wybierz zastosowanie', 'Choose an application first'), dict: TECH, keys: techs },
+      pass: { label: L('Tryb druku', 'Print mode'), dict: po, keys: Object.keys(po) },
+      unit: { label: L('Jednostka', 'Unit'), dict: { m2: ['m²', L('Metry kwadratowe', 'Square meters')], mb: L(['mb', 'Metry bieżące'], ['m', 'Linear meters']) }, keys: ['m2', 'mb'] },
+      margin: { label: L('Zapas wydajności', 'Speed reserve'), dict: { '0': L('Bez zapasu', 'No reserve'), '10': '10%', '20': ['20%', L('Zalecane', 'Recommended')], '30': '30%', '50': '50%' }, keys: ['0', '10', '20', '30', '50'] }
     };
   }
   function label(k, n, text) { return '<span class="pf_label" id="pf-l-' + k + '"><span class="pf_num" aria-hidden="true">' + n + '</span>' + text + '</span>'; }
   function dropdown(k, f, n) {
     var val = a[k], dis = !f.keys.length, curT = val && f.dict[val] ? title(f.dict[val]) : '';
-    if (k === 'job' && val === 'review' || k === 'tech' && val === 'review' && a.mat === 'other') { curT = 'Konsultacja z inżynierem'; dis = true; }
-    if (k === 'tech' && a.job === 'review') { curT = 'Konsultacja z inżynierem'; dis = true; }
-    if (k === 'job' && a.mat === 'other') { curT = 'Konsultacja z inżynierem'; dis = true; }
+    if (k === 'job' && val === 'review' || k === 'tech' && val === 'review' && a.mat === 'other') { curT = L('Konsultacja z inżynierem', 'Advice from an engineer'); dis = true; }
+    if (k === 'tech' && a.job === 'review') { curT = L('Konsultacja z inżynierem', 'Advice from an engineer'); dis = true; }
+    if (k === 'job' && a.mat === 'other') { curT = L('Konsultacja z inżynierem', 'Advice from an engineer'); dis = true; }
     return '<div class="pf_field">' + label(k, n, f.label) +
       '<div class="pf_select' + (dis ? ' is-disabled' : '') + (curT ? ' is-set' : '') + '" data-pf-select="' + k + '">' +
       '<button type="button" class="pf_select-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="pf-l-' + k + ' pf-v-' + k + '"' + (dis ? ' disabled' : '') + '>' +
@@ -275,13 +300,13 @@
   var form, out;
   function renderForm(focusKey) {
     var f = defs();
-    var html = group('01', 'Co i na czym drukujesz', dropdown('mat', f.mat, 1) + dropdown('job', f.job, 2) + dropdown('tech', f.tech, 3));
-    if (isReview()) html += '<p class="pf_note">Ten wybór wymaga sprawdzenia materiału lub procesu. Wyślij zapytanie, a inżynier dobierze konfigurację na podstawie próbki.</p>';
-    else html += group('02', 'Szerokość i wydajność', input('width', 4, 'Szerokość druku', 'np. 1600', 'mm') + dropdown('pass', f.pass, 5) + dropdown('unit', f.unit, 6) +
-      input('target', 7, 'Cel dzienny', 'np. 500', unitLabel() + '/dzień') + input('hours', 8, 'Godziny druku na dobę', '1–24', 'h') + dropdown('margin', f.margin, 9));
-    if (a.mat === 'pol' && a.tech === 'sub') html += '<p class="pf_small">Sublimacja wymaga jasnego poliestru. Przy ciemnym podłożu lub potrzebie białego poddruku wybierz konsultację.</p>';
+    var html = group('01', L('Co i na czym drukujesz', 'What you print, and on what'), dropdown('mat', f.mat, 1) + dropdown('job', f.job, 2) + dropdown('tech', f.tech, 3));
+    if (isReview()) html += '<p class="pf_note">' + L('Ten wybór wymaga sprawdzenia materiału lub procesu. Wyślij zapytanie, a inżynier dobierze konfigurację na podstawie próbki.', 'We need to check your material or process first. Send us a message and an engineer will pick the setup from your sample.') + '</p>';
+    else html += group('02', L('Szerokość i wydajność', 'Width and output'), input('width', 4, L('Szerokość druku', 'Print width'), L('np. 1600', 'e.g. 1600'), 'mm') + dropdown('pass', f.pass, 5) + dropdown('unit', f.unit, 6) +
+      input('target', 7, L('Cel dzienny', 'Daily target'), L('np. 500', 'e.g. 500'), unitLabel() + L('/dzień', '/day')) + input('hours', 8, L('Godziny druku na dobę', 'Printing hours per day'), '1–24', 'h') + dropdown('margin', f.margin, 9));
+    if (a.mat === 'pol' && a.tech === 'sub') html += '<p class="pf_small">' + L('Sublimacja wymaga jasnego poliestru. Przy ciemnym podłożu lub potrzebie białego poddruku wybierz konsultację.', 'Dye sublimation needs light polyester. For dark fabric or a white underbase, choose advice.') + '</p>';
     html += '<div class="pf_submit"><div class="pf_submit-text"><p class="pf_rate" data-pf-status aria-live="polite"></p><p class="pf_alert" role="alert" data-pf-alert></p></div>' +
-      cta('go', isReview() ? 'Porozmawiaj z inżynierem' : shown ? 'Przelicz wynik' : 'Pokaż dopasowane drukarki') + '</div>';
+      cta('go', isReview() ? L('Porozmawiaj z inżynierem', 'Talk to an engineer') : shown ? L('Przelicz wynik', 'Update the result') : L('Pokaż dopasowane drukarki', 'Show matching printers')) + '</div>';
     form.innerHTML = html;
     update();
     if (focusKey) { var b = form.querySelector('[data-pf-select="' + focusKey + '"] .pf_select-btn'); if (b) b.focus({ preventScroll: true }); }
@@ -289,70 +314,70 @@
 
   function summary() {
     return [MAT[a.mat], a.job && JOB[a.job] ? JOB[a.job][0] : '', a.tech && TECH[a.tech] ? TECH[a.tech][0] : '',
-      isReview() ? '' : a.width + ' mm · ' + (a.pass === 'any' ? 'tryb dobrany automatycznie' : a.pass),
-      isReview() ? '' : a.target + ' ' + unitLabel() + '/dzień w ' + a.hours + ' h · zapas ' + a.margin + '%'].filter(Boolean).join(' · ');
+      isReview() ? '' : a.width + ' mm · ' + (a.pass === 'any' ? L('tryb dobrany automatycznie', 'mode chosen for you') : a.pass),
+      isReview() ? '' : a.target + ' ' + unitLabel() + L('/dzień w ', '/day in ') + a.hours + L(' h · zapas ', ' h · reserve ') + a.margin + '%'].filter(Boolean).join(' · ');
   }
   function mailto(list) {
-    var body = 'Dzień dobry,\nproszę o weryfikację doboru drukarki.\n\n' + summary() + '\n' +
-      (list.length ? '\nWynik konfiguratora: ' + list.slice(0, 4).map(function (x) { return x.r.n + ' (' + x.best.label + ')'; }).join(', ') : '');
-    return 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Dobór drukarki') + '&body=' + encodeURIComponent(body);
+    var body = L('Dzień dobry,\nproszę o weryfikację doboru drukarki.\n\n', 'Hello,\nplease check this printer match.\n\n') + summary() + '\n' +
+      (list.length ? L('\nWynik konfiguratora: ', '\nPrinter finder result: ') + list.slice(0, 4).map(function (x) { return x.r.n + ' (' + x.best.label + ')'; }).join(', ') : '');
+    return 'mailto:' + MAIL + '?subject=' + encodeURIComponent(L('Dobór drukarki', 'Printer finder')) + '&body=' + encodeURIComponent(body);
   }
   function media(i, r, large) {
     return '<div class="pf_img' + (large ? ' is-large' : '') + '" data-pf-img="' + i + '"><span class="pf_img-fallback" aria-hidden="true">' + esc(brand(r.n) || r.n) + '</span></div>';
   }
   function bestCard(x) {
-    var u = x.r.unit === 'mb' ? 'mb/h' : 'm²/h', b = brand(x.r.n), extra = Math.round((x.ratio - 1) * 100);
+    var u = x.r.unit === 'mb' ? L('mb/h', 'm/h') : 'm²/h', b = brand(x.r.n), extra = Math.round((x.ratio - 1) * 100);
     var fill = Math.max(8, Math.min(100, 100 / x.ratio));
     return '<article class="pf_best">' + '<a class="pf_best-media" href="' + esc(x.r.url) + '" tabindex="-1" aria-hidden="true">' + media(0, x.r, true) + '</a>' +
-      '<div class="pf_best-body"><div class="pf_best-top"><span class="pf_badge">Najlepsze dopasowanie</span>' + (b ? '<span class="pf_brand">' + esc(b) + '</span>' : '') + '</div>' +
+      '<div class="pf_best-body"><div class="pf_best-top"><span class="pf_badge">' + L('Najlepsze dopasowanie', 'Best match') + '</span>' + (b ? '<span class="pf_brand">' + esc(b) + '</span>' : '') + '</div>' +
       '<h3 class="pf_best-title">' + esc(x.r.n) + '</h3>' +
-      '<p class="pf_best-why">Osiąga wymagane tempo z najmniejszym nadmiarem spośród pasujących modeli, więc nie płacisz za wydajność, której nie wykorzystasz.</p>' +
-      '<div class="pf_meter"><div class="pf_meter-row"><span>Twoje zapotrzebowanie</span><strong>' + fmt(x.needed) + ' ' + u + '</strong></div>' +
+      '<p class="pf_best-why">' + L('Osiąga wymagane tempo z najmniejszym nadmiarem spośród pasujących modeli, więc nie płacisz za wydajność, której nie wykorzystasz.', 'It reaches your speed with the least to spare among the models that fit, so you don&#39;t pay for output you won&#39;t use.') + '</p>' +
+      '<div class="pf_meter"><div class="pf_meter-row"><span>' + L('Twoje zapotrzebowanie', 'What you need') + '</span><strong>' + fmt(x.needed) + ' ' + u + '</strong></div>' +
       '<div class="pf_meter-bar" aria-hidden="true"><span style="width:' + fill.toFixed(1) + '%"></span></div>' +
       '<div class="pf_meter-row"><span>' + esc(x.best.label) + '</span><strong>' + fmt(x.best.v) + ' ' + u + (extra > 0 ? ' <em>+' + extra + '%</em>' : '') + '</strong></div></div>' +
-      '<dl class="pf_stats"><div><dt>Szerokość druku</dt><dd>' + x.w + ' mm</dd></div>' +
-      '<div><dt>Technologia</dt><dd>' + x.choices.map(function (k) { return TECH[k][0]; }).join(', ') + '</dd></div>' +
-      (x.r.ws.length > 1 ? '<div><dt>Wersje</dt><dd>' + x.r.ws.join(' / ') + ' mm</dd></div>' : '') +
-      (x.r.fix ? '<div><dt>Utrwalanie</dt><dd>' + esc(x.r.fix) + '</dd></div>' : '') + '</dl>' +
-      '<div class="pf_actions">' + cta('', 'Zobacz specyfikację', x.r.url) + '<a class="pf_link" href="' + CONTACT + '">Zapytaj o tę maszynę</a></div></div></article>';
+      '<dl class="pf_stats"><div><dt>' + L('Szerokość druku', 'Print width') + '</dt><dd>' + x.w + ' mm</dd></div>' +
+      '<div><dt>' + L('Technologia', 'Technology') + '</dt><dd>' + x.choices.map(function (k) { return TECH[k][0]; }).join(', ') + '</dd></div>' +
+      (x.r.ws.length > 1 ? '<div><dt>' + L('Wersje', 'Versions') + '</dt><dd>' + x.r.ws.join(' / ') + ' mm</dd></div>' : '') +
+      (x.r.fix ? '<div><dt>' + L('Utrwalanie', 'Fixing') + '</dt><dd>' + esc(x.r.fix) + '</dd></div>' : '') + '</dl>' +
+      '<div class="pf_actions">' + cta('', L('Zobacz specyfikację', 'See the specs'), x.r.url) + '<a class="pf_link" href="' + CONTACT + '">' + L('Zapytaj o tę maszynę', 'Ask about this machine') + '</a></div></div></article>';
   }
   function card(x, i) {
-    var u = x.r.unit === 'mb' ? 'mb/h' : 'm²/h', b = brand(x.r.n);
+    var u = x.r.unit === 'mb' ? L('mb/h', 'm/h') : 'm²/h', b = brand(x.r.n);
     return '<article class="pf_card">' + media(i, x.r, false) + '<div class="pf_card-body">' +
       '<span class="pf_brand">' + (b ? esc(b) + ' · ' : '') + esc(x.best.label) + '</span>' +
       '<h4 class="pf_card-title"><a class="pf_card-link" href="' + esc(x.r.url) + '">' + esc(x.r.n) + '</a></h4>' +
-      '<dl class="pf_mini"><div><dt>Tempo</dt><dd>' + fmt(x.best.v) + ' ' + u + '</dd></div><div><dt>Szerokość</dt><dd>' + x.w + ' mm</dd></div></dl>' +
-      (x.ratio > 2 ? '<p class="pf_warn">Ponad 2× szybsza niż potrzeba</p>' : '') +
-      '<span class="pf_card-more" aria-hidden="true">Specyfikacja →</span></div></article>';
+      '<dl class="pf_mini"><div><dt>' + L('Tempo', 'Speed') + '</dt><dd>' + fmt(x.best.v) + ' ' + u + '</dd></div><div><dt>' + L('Szerokość', 'Width') + '</dt><dd>' + x.w + ' mm</dd></div></dl>' +
+      (x.ratio > 2 ? '<p class="pf_warn">' + L('Ponad 2× szybsza niż potrzeba', 'More than 2× faster than you need') + '</p>' : '') +
+      '<span class="pf_card-more" aria-hidden="true">' + L('Specyfikacja', 'Specs') + ' →</span></div></article>';
   }
   function renderResults(scroll) {
     var res = match(a), list = res.list, review = isReview(), html;
     cur = list.map(function (x) { return x.r; });
     if (review || !list.length) {
-      var why = review ? 'Potrzebujemy próbki materiału lub dokładniejszego opisu procesu.'
-        : !res.compatible ? 'W ofercie nie ma potwierdzonej konfiguracji dla tego materiału i technologii.'
-        : !res.wide ? 'Żaden pasujący model nie ma wymaganej szerokości druku.'
-        : !res.known ? 'Dla tej szerokości nie mamy danych o wybranym trybie druku.'
-        : 'Przy podanym czasie pracy żaden tryb jednej drukarki nie osiąga wymaganego tempa. Zmień liczbę godzin albo zapytaj o konfigurację z kilku maszyn.';
-      html = '<div class="pf_empty"><span class="pf_eyebrow">Wynik</span><h2 class="pf_title" tabindex="-1">Skonsultuj dobór z inżynierem</h2><p class="pf_lead">' + why + '</p>' +
-        '<p class="pf_small">' + esc(summary()) + '</p><div class="pf_actions">' + cta('', 'Porozmawiaj z inżynierem', CONTACT) + '<a class="pf_link" href="' + mailto(list) + '">Wyślij wynik e-mailem</a></div></div>';
+      var why = review ? L('Potrzebujemy próbki materiału lub dokładniejszego opisu procesu.', 'We need a material sample or a closer description of your process.')
+        : !res.compatible ? L('W ofercie nie ma potwierdzonej konfiguracji dla tego materiału i technologii.', 'We have no confirmed setup for this material and technology.')
+        : !res.wide ? L('Żaden pasujący model nie ma wymaganej szerokości druku.', 'No matching model is wide enough.')
+        : !res.known ? L('Dla tej szerokości nie mamy danych o wybranym trybie druku.', 'We have no data for this print mode at that width.')
+        : L('Przy podanym czasie pracy żaden tryb jednej drukarki nie osiąga wymaganego tempa. Zmień liczbę godzin albo zapytaj o konfigurację z kilku maszyn.', 'No single printer reaches this speed in the hours you gave. Change the hours, or ask us about a setup with several machines.');
+      html = '<div class="pf_empty"><span class="pf_eyebrow">' + L('Wynik', 'Result') + '</span><h2 class="pf_title" tabindex="-1">' + L('Skonsultuj dobór z inżynierem', 'Check this with an engineer') + '</h2><p class="pf_lead">' + why + '</p>' +
+        '<p class="pf_small">' + esc(summary()) + '</p><div class="pf_actions">' + cta('', L('Porozmawiaj z inżynierem', 'Talk to an engineer'), CONTACT) + '<a class="pf_link" href="' + mailto(list) + '">' + L('Wyślij wynik e-mailem', 'Email the result') + '</a></div></div>';
     } else {
       var rest = list.slice(1), vis = showAll ? rest : rest.slice(0, SHOW);
-      html = '<div class="pf_results-head"><div><span class="pf_eyebrow">Wynik</span><h2 class="pf_title" tabindex="-1">' +
-        (list.length === 1 ? 'Pasuje jedna drukarka' : 'Twoja drukarka i ' + rest.length + ' ' + (rest.length === 1 ? 'alternatywa' : rest.length % 10 >= 2 && rest.length % 10 <= 4 && (rest.length % 100 < 12 || rest.length % 100 > 14) ? 'alternatywy' : 'alternatyw')) + '</h2>' +
+      html = '<div class="pf_results-head"><div><span class="pf_eyebrow">' + L('Wynik', 'Result') + '</span><h2 class="pf_title" tabindex="-1">' +
+        (list.length === 1 ? L('Pasuje jedna drukarka', 'One printer fits') : EN ? 'Your printer and ' + rest.length + (rest.length === 1 ? ' alternative' : ' alternatives') : 'Twoja drukarka i ' + rest.length + ' ' + (rest.length === 1 ? 'alternatywa' : rest.length % 10 >= 2 && rest.length % 10 <= 4 && (rest.length % 100 < 12 || rest.length % 100 > 14) ? 'alternatywy' : 'alternatyw')) + '</h2>' +
         '<p class="pf_lead">' + esc(summary()) + '</p></div>' +
-        '<div class="pf_rate-box"><span class="pf_eyebrow is-muted">Wymagane tempo z zapasem</span><span class="pf_figure">' + fmt(res.rate) + ' ' + unitLabel() + '/h</span>' +
+        '<div class="pf_rate-box"><span class="pf_eyebrow is-muted">' + L('Wymagane tempo z zapasem', 'Speed you need, reserve included') + '</span><span class="pf_figure">' + fmt(res.rate) + ' ' + unitLabel() + '/h</span>' +
         (a.unit === 'mb' ? '<span class="pf_muted">' + fmt(res.area) + ' m²/h</span>' : '') + '</div></div>' +
         bestCard(list[0]);
       if (rest.length) {
-        html += '<div class="pf_others"><div class="pf_others-head"><h3 class="pf_subtitle">Inne pasujące drukarki</h3><p class="pf_muted">Od najbliższej Twojemu zapotrzebowaniu' + (a.pass === 'any' ? ', w najwolniejszym wystarczającym trybie' : '') + '.</p></div>' +
+        html += '<div class="pf_others"><div class="pf_others-head"><h3 class="pf_subtitle">' + L('Inne pasujące drukarki', 'Other printers that fit') + '</h3><p class="pf_muted">' + L('Od najbliższej Twojemu zapotrzebowaniu', 'Closest to your needs first') + (a.pass === 'any' ? L(', w najwolniejszym wystarczającym trybie', ', in the slowest mode that is fast enough') : '') + '.</p></div>' +
           '<div class="pf_cards">' + vis.map(function (x, i) { return card(x, i + 1); }).join('') + '</div>' +
-          (rest.length > vis.length ? '<div class="pf_more"><button type="button" class="pf_link" data-pf-act="all">Pokaż wszystkie (' + rest.length + ')</button></div>' : '') + '</div>';
+          (rest.length > vis.length ? '<div class="pf_more"><button type="button" class="pf_link" data-pf-act="all">' + L('Pokaż wszystkie', 'Show all') + ' (' + rest.length + ')</button></div>' : '') + '</div>';
       }
-      html += '<p class="pf_small">Prędkości katalogowe dotyczą samego druku. Jakość, tempo przy Twojej szerokości i wykończenie potwierdzimy na próbce.' +
-        (a.mat === 'mix' || a.job === 'shirt' ? ' Przy mieszankach i transferach sprawdzimy też odporność na temperaturę, migrację barwnika i przyczepność.' : '') + '</p>' +
-        '<div class="pf_actions is-foot">' + cta('', 'Porozmawiaj z inżynierem', CONTACT) + '<a class="pf_link" href="' + mailto(list) + '">Wyślij wynik e-mailem</a>' +
-        '<button type="button" class="pf_link" data-pf-act="reset">Zacznij od nowa</button></div>';
+      html += '<p class="pf_small">' + L('Prędkości katalogowe dotyczą samego druku. Jakość, tempo przy Twojej szerokości i wykończenie potwierdzimy na próbce.', 'Catalog speeds cover printing only. We confirm quality, speed at your width and finishing on a sample.') +
+        (a.mat === 'mix' || a.job === 'shirt' ? L(' Przy mieszankach i transferach sprawdzimy też odporność na temperaturę, migrację barwnika i przyczepność.', ' For blends and transfers we also check heat resistance, dye migration and adhesion.') : '') + '</p>' +
+        '<div class="pf_actions is-foot">' + cta('', L('Porozmawiaj z inżynierem', 'Talk to an engineer'), CONTACT) + '<a class="pf_link" href="' + mailto(list) + '">' + L('Wyślij wynik e-mailem', 'Email the result') + '</a>' +
+        '<button type="button" class="pf_link" data-pf-act="reset">' + L('Zacznij od nowa', 'Start again') + '</button></div>';
     }
     out.innerHTML = html;
     out.hidden = false;
@@ -365,20 +390,20 @@
   }
 
   function missing() {
-    if (!a.mat) return 'Wybierz materiał.';
+    if (!a.mat) return L('Wybierz materiał.', 'Choose a material.');
     if (isReview()) return '';
-    if (!a.job) return 'Wybierz zastosowanie.';
-    if (!a.tech) return 'Wybierz technologię.';
-    if (!(Number.isInteger(num(a.width)) && num(a.width) > 0 && num(a.width) < 100000)) return 'Wpisz szerokość druku w mm jako liczbę całkowitą.';
-    if (!(num(a.target) > 0)) return 'Podaj dzienny cel większy od zera.';
-    if (!(num(a.hours) > 0 && num(a.hours) <= 24)) return 'Podaj czas druku od 1 do 24 godzin.';
+    if (!a.job) return L('Wybierz zastosowanie.', 'Choose an application.');
+    if (!a.tech) return L('Wybierz technologię.', 'Choose a technology.');
+    if (!(Number.isInteger(num(a.width)) && num(a.width) > 0 && num(a.width) < 100000)) return L('Wpisz szerokość druku w mm jako liczbę całkowitą.', 'Enter the print width in mm as a whole number.');
+    if (!(num(a.target) > 0)) return L('Podaj dzienny cel większy od zera.', 'Enter a daily target above zero.');
+    if (!(num(a.hours) > 0 && num(a.hours) <= 24)) return L('Podaj czas druku od 1 do 24 godzin.', 'Enter printing hours between 1 and 24.');
     return '';
   }
   function update() {
     var st = form.querySelector('[data-pf-status]');
     if (!st) return;
     var ok = num(a.target) > 0 && num(a.hours) > 0 && num(a.hours) <= 24;
-    st.innerHTML = isReview() ? '' : ok ? 'Wymagane tempo z zapasem: <strong>' + fmt(num(a.target) / num(a.hours) * (1 + num(a.margin) / 100)) + ' ' + unitLabel() + '/h</strong>' : 'Uzupełnij pola, a policzymy wymagane tempo.';
+    st.innerHTML = isReview() ? '' : ok ? L('Wymagane tempo z zapasem', 'Speed you need, reserve included') + ': <strong>' + fmt(num(a.target) / num(a.hours) * (1 + num(a.margin) / 100)) + ' ' + unitLabel() + '/h</strong>' : L('Uzupełnij pola, a policzymy wymagane tempo.', 'Fill in the fields and we work out the speed you need.');
   }
 
   /* ---- dropdown behaviour ---- */
@@ -415,8 +440,8 @@
     if (shown) { if (!missing()) renderResults(false); else out.hidden = true; }
   }
 
-  app.innerHTML = '<div class="pf_panel"><div class="pf_head"><div><span class="pf_eyebrow">Dobór drukarki</span><h2 class="pf_head-title">Opisz swoją produkcję</h2></div>' +
-    '<span class="pf_head-meta">9 pól · około minuty</span></div><form class="pf_form" data-pf-form novalidate></form></div><div class="pf_out" data-pf-out aria-live="polite" hidden></div>';
+  app.innerHTML = '<div class="pf_panel"><div class="pf_head"><div><span class="pf_eyebrow">' + L('Dobór drukarki', 'Printer finder') + '</span><h2 class="pf_head-title">' + L('Opisz swoją produkcję', 'Describe your production') + '</h2></div>' +
+    '<span class="pf_head-meta">' + L('9 pól · około minuty', '9 fields · about a minute') + '</span></div><form class="pf_form" data-pf-form novalidate></form></div><div class="pf_out" data-pf-out aria-live="polite" hidden></div>';
   form = app.querySelector('[data-pf-form]');
   out = app.querySelector('[data-pf-out]');
 
@@ -435,7 +460,7 @@
     if (m) { form.querySelector('[data-pf-alert]').textContent = m; return; }
     if (isReview()) { location.href = CONTACT; return; }
     shown = true; showAll = false;
-    var b = form.querySelector('.pf_button-label'); if (b) b.textContent = 'Przelicz wynik';
+    var b = form.querySelector('.pf_button-label'); if (b) b.textContent = L('Przelicz wynik', 'Update the result');
     renderResults(true);
   });
   app.addEventListener('click', function (e) {
@@ -481,5 +506,5 @@
   });
 
   if (db.length) renderForm();
-  else app.innerHTML = '<p class="pf_lead">Konfigurator jest chwilowo niedostępny. <a class="pf_link" href="' + CONTACT + '">Porozmawiaj z inżynierem →</a></p>';
+  else app.innerHTML = '<p class="pf_lead">' + L('Konfigurator jest chwilowo niedostępny.', 'The printer finder is offline right now.') + ' <a class="pf_link" href="' + CONTACT + '">' + L('Porozmawiaj z inżynierem', 'Talk to an engineer') + ' →</a></p>';
 })();

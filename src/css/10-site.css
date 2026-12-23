@@ -263,3 +263,20 @@ html.lenis, html.lenis body { height: auto; }
   .logo-slider_track.is-running, .marquee_track { animation: none; }
   .subnav { transition: none; }
 }
+
+/* Language switcher (menu): the Webflow class hides it; 05-lang.js adds data-lang-ready once the page has a published twin. */
+.lang-switch[data-lang-ready] { display: flex; }
+.lang-switch_link.is-active { color: var(--_theme---text--accent); }
+@media (hover: hover) { .lang-switch_link:hover { color: var(--_theme---text--accent); } }
+.lang-switch_link:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; border-radius: 6px; }
+@media (max-width: 991px) { .lang-switch[data-lang-ready] { flex: 1 0 100%; gap: 8px; } .lang-switch_link { min-width: 52px; font-size: 17px; } }
+/* With the switcher shown the bar needs room: tighter spacing first, then the service link leaves the bar (it is in the Oferta panel),
+   then the demo button (also in the panels). The customer portal link has no other place on the site, so it always stays. */
+@media (min-width: 992px) and (max-width: 1380px) {
+  .navbar_bar:has([data-lang-ready]) { column-gap: 16px; }
+  .navbar_bar:has([data-lang-ready]) .navbar_link { padding-left: 10px; padding-right: 10px; }
+  .navbar_bar:has([data-lang-ready]) .navbar_secondary { padding-left: 12px; padding-right: 12px; }
+  .lang-switch_link { min-width: 30px; padding-left: 4px; padding-right: 4px; }
+}
+@media (min-width: 992px) and (max-width: 1290px) { .navbar_actions:has([data-lang-ready]) .navbar_action:has(> [href*="temat=serwis"]) { display: none; } }
+@media (min-width: 992px) and (max-width: 1150px) { .navbar_actions:has([data-lang-ready]) .navbar_action[data-nav-cta] { display: none; } }

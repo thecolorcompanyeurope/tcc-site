@@ -1,13 +1,13 @@
 {
-  "version": "1.6.1",
+  "version": "1.7.0",
   "js": {
     "file": "dist/tcc.js",
-    "bytes": 123064,
-    "sri": "sha384-UyFnPeS9+GNF9OXWR5zCgH0zazDzSBZB7aMNc8iNPbAT0XGK79fqIdECKbJpLiqL"
+    "bytes": 139031,
+    "sri": "sha384-yXOHKjYfcuhqKtHYl1cyLMhhU7mV9NZM7RQmgg+wpnk6jHgHHWelCOnFYf7fxRD3"
   },
   "css": {
     "file": "dist/tcc.css",
-    "bytes": 63995,
-    "sri": "sha384-sl0KaJlCQ9swxSO0mhcOoTvN3XGl24mYIJS3fxnOFNd1aC7tFWbCiTuICvzk/J79"
+    "bytes": 65538,
+    "sri": "sha384-kRZy3/JdLKc9pJTU+lo6gR0E6v9kyJzhMwxa1q/1hMDMQHrqUpfbONY6R4vljCaD"
   }
 }

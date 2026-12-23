@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('[data-cms-slug]').forEach(function (s) {
     var a = s.closest('a'), v = s.textContent.trim();
     var base = s.getAttribute('data-cms-base') || (a && a.getAttribute('data-cms-base'));
-    if (a && base && v) a.setAttribute('href', base + v);
+    if (a && base && v) a.setAttribute('href', window.tccLang.url(base + v));
   });
 });
 /* Recommendation modals (situation pages): [data-rec-open="id"] opens [data-rec-modal="id"]; [data-rec-close] (backdrop, ×) and Escape close.
