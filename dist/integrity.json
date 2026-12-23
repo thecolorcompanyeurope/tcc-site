@@ -2,8 +2,8 @@
   "version": "1.7.0",
   "js": {
     "file": "dist/tcc.js",
-    "bytes": 139031,
-    "sri": "sha384-yXOHKjYfcuhqKtHYl1cyLMhhU7mV9NZM7RQmgg+wpnk6jHgHHWelCOnFYf7fxRD3"
+    "bytes": 159382,
+    "sri": "sha384-cant+YG8EGo1VrFQC42KK8RvHkt21x0BUQ+8Vp+3XPphbygvl6ILylrlrsmHUF3b"
   },
   "css": {
     "file": "dist/tcc.css",

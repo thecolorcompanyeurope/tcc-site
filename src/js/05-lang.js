@@ -23,25 +23,42 @@
     'Niezbędne pliki cookies utrzymują stronę w działaniu. Za Twoją zgodą włączymy też Google Analytics (statystyki) oraz Google Ads, Meta (Facebook) i Brevo (pomiar skuteczności reklam, remarketing, czat na stronie i dopasowanie naszych e-maili do odwiedzanych stron). Szczegóły w':
       'Necessary cookies keep the site running. With your consent we also turn on Google Analytics (statistics), and Google Ads, Meta (Facebook) and Brevo (ad measurement, remarketing, on-site chat, and matching our emails to the pages you visit). Details in our'
   };
-  /* aria-label and alt values */
-  var ATTRS = {
-    'Ścieżka': 'Breadcrumb', 'Okruszki': 'Breadcrumb', 'Sekcje strony': 'Page sections', 'Spis treści': 'Contents', 'Najważniejsze parametry': 'Key specs',
-    'Odtwórz wideo': 'Play video', 'Maszyny': 'Machines', 'Materiały': 'Supplies', 'Oferta': 'Solutions', 'Firma': 'Company', 'Wróć do menu': 'Back to the menu',
-    'Skopiuj email do schowka': 'Copy the email address', 'The Color Company – strona główna': 'The Color Company home page',
-    'Drukarka HERCULES w centrum demonstracyjnym w Łodzi': 'DGI-d.gen Hercules printer in the demo center in Łódź',
-    'Stoisko Atexco z drukarkami i próbkami zadrukowanych tkanin': 'Atexco stand with printers and printed fabric samples',
-    'Zastosowania druku tekstylnego: głowice drukujące w drukarce przemysłowej': 'Textile printing applications: printheads in an industrial printer',
-    'Drukarka do flag: szeroki wydruk sublimacyjny na poliestrze': 'Flag printer: wide sublimation print on polyester',
-    'Drukarka do reklamy na tekstyliach: zadrukowane panele tekstylne': 'Soft signage printer: printed textile panels',
-    'Druk na odzieży sportowej: drukarka sublimacyjna DGI·d.gen Hercules': 'Sportswear printing: DGI-d.gen Hercules sublimation printer',
-    'Druk na tkaninach modowych: DGI·d.gen Teleios Omni Pro': 'Fashion fabric printing: DGI-d.gen Teleios Omni Pro',
-    'Druk tekstyliów domowych: druk bezpośredni na tkaninie z belki': 'Home textile printing: direct-to-fabric printing from the roll',
-    'Sublimacja czy DTF: operator przy przemysłowej drukarce tekstylnej': 'Sublimation vs DTF: operator at an industrial textile printer',
-    'Drukarka tekstylna pracująca na hali produkcyjnej': 'Textile printer running on a production floor',
-    'Druk sublimacyjny na drukarce DGI·d.gen Poseidon II, wydruk na papierze transferowym': 'Sublimation printing on a DGI-d.gen Poseidon II, print on transfer paper',
-    'Druk bezpośredni na tkaninie, kolorowe wzory na tkaninie z roli': 'Direct-to-fabric printing, colorful patterns on fabric from the roll',
-    'Druk DTF (direct to film) przeniesiony prasą na bawełnianą koszulkę': 'DTF (direct-to-film) print pressed onto a cotton T-shirt'
+  /* Loose text in spans, table cells and drawings that has no node in the localization API. Matched on the whole text of a node, so it can only hit these exact strings. */
+  var LOOSE = {
+    'Oficjalny i autoryzowany dystrybutor · od 2017': 'Official distributor in Poland · since 2017', 'Oficjalny i autoryzowany dystrybutor · od 2024': 'Official distributor in Poland · since 2024',
+    'Autoryzowany dystrybutor · od 2023': 'Our own machine brand · since 2023', 'Nowość w ofercie · 2026': 'New in our range · 2026', 'Oficjalny dystrybutor w Europie · od 2024': 'Official distributor in Europe · since 2024',
+    'Marka': 'Brand', 'Sublimacja': 'Sublimation', 'Druk bezpośredni': 'Direct-to-fabric', 'Wykańczanie': 'Finishing', 'Szerokość': 'Width', 'Dwustronny i UV': 'Double-sided and UV', 'modele': 'models', 'modeli': 'models',
+    'od 2017': 'since 2017', 'od 2023': 'since 2023', 'od 2024': 'since 2024', 'od 2026': 'since 2026',
+    'VEGA 9180DI': 'Vega 9180DI', 'Seria DP · DM': 'DP · DM series', 'Seria DR': 'DR series',
+    '300+ instalacji w Europie': 'More than 300 installations in Europe', 'Części z magazynu w Polsce w 48 h': 'Parts shipped from Poland within 48 hours', 'Jeden serwis dla wszystkich pięciu marek': 'One service team for all five brands',
+    'DGI·d.gen · centrum demo': 'DGI-d.gen · demo center', 'strefa maszyn': 'machine area', 'hala demonstracyjna': 'demo hall', 'w budowie': 'under construction',
+    'Rysunek techniczny: hala centrum demonstracyjnego DGI-d.gen w budowie, z dźwigiem i rusztowaniem': 'Technical drawing: the DGI-d.gen demo center under construction, with a crane and scaffolding',
+    'Pokaż więcej': 'Show more'
   };
+  function loose() {
+    /* Polish claim with no proof behind it: not shown in English */
+    d.querySelectorAll('.check-list_item').forEach(function (li) { if (li.textContent.indexOf('Zero awarii') > -1) li.remove(); });
+    /* The brand table has two outdated counts; the English one shows the real ones */
+    d.querySelectorAll('.matrix_head-cell').length && d.querySelectorAll('tr').forEach(function (r) {
+      var c = r.children;
+      if (/serii kalandrów/.test(r.textContent)) Array.prototype.forEach.call(c, function (x) { if (/serii kalandrów/.test(x.textContent)) x.textContent = '12 series'; });
+      if (/^DGI/.test(r.textContent.trim()) && c[2] && /^5\D/.test(c[2].textContent.trim())) c[2].textContent = '7 models';
+    });
+    var w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var t = n.nodeValue.replace(/\s+/g, ' ').trim();
+      if (t && Object.prototype.hasOwnProperty.call(LOOSE, t) && !/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) n.nodeValue = n.nodeValue.replace(/\S(?:[\s\S]*\S)?/, LOOSE[t]);
+    }
+  }
+  var KEYS = ['aria-label', 'alt', 'data-title', 'data-meta'];
+  function attrs(e) {
+    KEYS.forEach(function (k) { var o = e.getAttribute(k), v = o && ATTRS[o.trim()]; if (v && v !== o) e.setAttribute(k, v); });
+  }
+  var UV = {
+    'Noc': 'Night', 'Dzień': 'Day', 'Druk': 'Print', 'Lampa LED': 'LED lamp', 'Montaż w kasetonie': 'Fit in the lightbox',
+    'Atrament płynny': 'Liquid ink', 'Lampa LED: utwardzanie': 'LED lamp: curing', 'Warstwa utwardzona': 'Cured layer'
+  };
+  var ATTRS = window.tccLangText || {}; /* 04-lang-text.js */
   var SCHEMA = { 'Strona główna': 'Home', 'Marki': 'Brands', 'Maszyny': 'Machines', 'Drukarki': 'Printers', 'Wykończenie druku': 'Calenders and presses', 'Barwienie cyfrowe': 'Digital dyeing', 'Technologia': 'Technology', 'Zastosowania': 'Applications', 'Materiały': 'Supplies', 'Kontakt': 'Contact' };
   var SITE = 'https://www.thecolorcompany.pl';
   function schema(o) {
@@ -96,11 +113,20 @@
       var h = a.getAttribute('href'), t = ASK[a.textContent.trim()];
       if (h.indexOf(SITE + '/') === 0) h = h.slice(SITE.length);
       if (t && /^#./.test(h) && h !== '#formularz' && !a.hasAttribute('data-topic')) h = '/kontakt?temat=' + t + '#formularz';
+      if (a.textContent.trim() === 'See the back' && d.getElementById('probki')) h = '#probki', a.setAttribute('href', h);
       if (/^\//.test(h)) a.setAttribute('href', url(h));
     });
-    d.querySelectorAll('[aria-label], img[alt]').forEach(function (e) {
-      ['aria-label', 'alt'].forEach(function (k) { var v = ATTRS[e.getAttribute(k)]; if (v) e.setAttribute(k, v); });
+    d.querySelectorAll('.gallery_caption-line, .home-statement_caption').forEach(function (e) { var v = ATTRS[e.textContent.replace(/\s+/g, ' ').trim()]; if (v) e.textContent = v; });
+    /* The UV page's own inline script keeps rewriting these labels in Polish while its animations run */
+    d.querySelectorAll('[data-uvh-state], [data-uvq-label], [data-uvx-label]').forEach(function (e) {
+      var fix = function () { var v = UV[e.textContent.trim()]; if (v) e.textContent = v; };
+      fix();
+      new MutationObserver(fix).observe(e, { childList: true, characterData: true, subtree: true });
     });
+    loose();
+    d.querySelectorAll('[aria-label], [alt], [data-title], [data-meta]').forEach(attrs);
+    /* Page scripts (sample sliders) set these again in Polish */
+    new MutationObserver(function (l) { l.forEach(function (m) { attrs(m.target); }); }).observe(d.body, { subtree: true, attributes: true, attributeFilter: ['aria-label', 'alt'] });
     d.querySelectorAll('script[type="application/ld+json"]').forEach(function (s) {
       try { var o = JSON.parse(s.textContent); schema(o); s.textContent = JSON.stringify(o); } catch (e) {}
     });

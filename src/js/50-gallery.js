@@ -67,8 +67,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     real.forEach(function (c, i) {
       c.setAttribute('role', 'group');
-      c.setAttribute('aria-roledescription', 'slajd');
-      c.setAttribute('aria-label', (i + 1) + ' z ' + n);
+      c.setAttribute('aria-roledescription', window.tccLang.t('slajd', 'slide'));
+      c.setAttribute('aria-label', (i + 1) + window.tccLang.t(' z ', ' of ') + n);
       if (!dotsWrap) return;
       var btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'gallery_dot';
