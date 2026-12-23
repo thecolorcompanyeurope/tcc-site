@@ -1,4 +1,4 @@
-/*! TCC site bundle v1.7.1, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
+/*! TCC site bundle v1.7.2, github.com/thecolorcompanyeurope/tcc-site. Built from src/; do not edit dist/ by hand. */
 
 /* ---- src/js/04-lang-text.js ---- */
 /* 04-lang-text.js: English for text the localization API cannot reach (aria-labels, static image alts, photo captions).
