@@ -19,9 +19,9 @@
     {
       "id": "cookiebanner",
       "displayName": "CookieBanner",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "location": "footer",
-      "file": "registered-scripts/cookiebanner-3.0.0.js"
+      "file": "registered-scripts/cookiebanner-3.0.1.js"
     },
     {
       "id": "brevotracker",
