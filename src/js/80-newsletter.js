@@ -5,6 +5,12 @@
 (function () {
   if (window.__tccNewsletter) return; // also shipped inline in Webflow until the bundle release is live
   window.__tccNewsletter = true;
+  /* Polish only: the newsletter and its consent text exist in Polish, so English pages show no sign-up. */
+  if (window.tccLang.en) {
+    var hide = function () { document.querySelectorAll('[data-newsletter]').forEach(function (b) { b.style.display = 'none'; }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hide); else hide();
+    return;
+  }
   var ENDPOINT = 'https://znxgipxvrzsquogtbhaz.supabase.co/functions/v1/newsletter';
   var KEY = 'tcc_nl';
   var SNOOZE_DAYS = 60;

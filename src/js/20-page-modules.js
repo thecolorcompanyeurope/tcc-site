@@ -10,6 +10,7 @@
   function fmtDate(el) {
     var d = new Date(el.textContent.trim());
     if (isNaN(d)) return;
+    if (window.tccLang.en) { el.textContent = d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); return; }
     el.textContent = ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear();
   }
   function slugify(s) {
@@ -61,13 +62,15 @@
     var chips = root.querySelectorAll('[data-blog-filter]');
     var count = root.querySelector('[data-blog-count]'), empty = root.querySelector('[data-blog-empty]'), more = root.querySelector('[data-blog-more]');
     var cat = '*', open = false, PAGE = 6;
+    /* English category names differ from the Polish values on the chips, so there the chip's own text is the filter value */
+    if (window.tccLang.en) chips.forEach(function (c) { if (c.getAttribute('data-blog-filter') !== '*') c.setAttribute('data-blog-filter', c.textContent.trim()); });
     function catOf(li) { var c = li.querySelector('[data-blog-cat]'); return c ? c.textContent.trim() : ''; }
     function render() {
       var shown = items.filter(function (li) { return cat === '*' || catOf(li) === cat; });
       items.forEach(function (li) { li.hidden = true; });
       shown.forEach(function (li, i) { li.hidden = !open && i >= PAGE; });
       if (count) {
-        var n = shown.length, m10 = n % 10, m100 = n % 100, word = n === 1 ? 'artykuł' : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? 'artykuły' : 'artykułów';
+        var n = shown.length, m10 = n % 10, m100 = n % 100, word = window.tccLang.en ? (n === 1 ? 'article' : 'articles') : n === 1 ? 'artykuł' : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? 'artykuły' : 'artykułów';
         count.textContent = n;
         if (count.nextSibling && count.nextSibling.nodeType === 3) count.nextSibling.textContent = ' ' + word;
       }
@@ -95,6 +98,7 @@
       if (ok) marker.replaceWith(machines); else marker.remove();
     }
     document.querySelectorAll('[data-tech-label]').forEach(function (t) {
+      if (window.tccLang.en) return;
       var map = { 'Sublimation': 'Sublimacja', 'Direct Textile': 'Druk bezpośredni', 'DTF': 'DTF', 'Eco-solvent': 'Eco-solwent', 'Other': 'Inne' };
       var v = t.textContent.trim(); if (map[v]) t.textContent = map[v];
     });

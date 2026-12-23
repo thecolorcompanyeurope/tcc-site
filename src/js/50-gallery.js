@@ -67,12 +67,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     real.forEach(function (c, i) {
       c.setAttribute('role', 'group');
-      c.setAttribute('aria-roledescription', 'slajd');
-      c.setAttribute('aria-label', (i + 1) + ' z ' + n);
+      c.setAttribute('aria-roledescription', window.tccLang.t('slajd', 'slide'));
+      c.setAttribute('aria-label', (i + 1) + window.tccLang.t(' z ', ' of ') + n);
       if (!dotsWrap) return;
       var btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'gallery_dot';
-      btn.setAttribute('aria-label', 'Zdjęcie ' + (i + 1));
+      btn.setAttribute('aria-label', window.tccLang.t('Zdjęcie ', 'Photo ') + (i + 1));
       btn.innerHTML = '<span><i></i></span>';
       btn.addEventListener('click', function () { go(n + i); });
       dotsWrap.appendChild(btn); dots.push(btn);
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!play) return;
       play.setAttribute('data-state', ended ? 'ended' : userPaused ? 'paused' : 'playing');
       play.setAttribute('aria-pressed', String(userPaused && !ended));
-      play.setAttribute('aria-label', ended ? 'Odtwórz pokaz od początku' : userPaused ? 'Wznów pokaz' : 'Wstrzymaj pokaz');
+      play.setAttribute('aria-label', ended ? window.tccLang.t('Odtwórz pokaz od początku', 'Play the slideshow again') : userPaused ? window.tccLang.t('Wznów pokaz', 'Resume the slideshow') : window.tccLang.t('Wstrzymaj pokaz', 'Pause the slideshow'));
     }
     if (play) {
       play.setAttribute('role', 'button');

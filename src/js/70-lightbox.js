@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (clock) { var m = 480 + Math.round(s.n * 84) * 10; clock.textContent = pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
       var on = s.n > 0.5;
       if (sw) sw.setAttribute('aria-checked', on ? 'true' : 'false');
-      if (stateEl) stateEl.textContent = on ? 'wł.' : 'wył.';
+      if (stateEl) stateEl.textContent = on ? window.tccLang.t('wł.', 'on') : window.tccLang.t('wył.', 'off');
       var k = s.x > 0.5 ? 2 : on ? 1 : 0;
       steps.forEach(function (e, i) { e.classList.toggle('is-on', i === k); });
     }
