@@ -280,3 +280,13 @@ html.lenis, html.lenis body { height: auto; }
 }
 @media (min-width: 992px) and (max-width: 1290px) { .navbar_actions:has([data-lang-ready]) .navbar_action:has(> [href*="temat=serwis"]) { display: none; } }
 @media (min-width: 992px) and (max-width: 1150px) { .navbar_actions:has([data-lang-ready]) .navbar_action[data-nav-cta] { display: none; } }
+/* English: the demo button's label ("Print my fabric") is longer, so each step starts at a wider window. Measured at 992-1520px. */
+@media (min-width: 992px) and (max-width: 1460px) {
+  html[lang="en"] .navbar_bar:has([data-lang-ready]) { column-gap: 16px; }
+  html[lang="en"] .navbar_bar:has([data-lang-ready]) .navbar_link { padding-left: 10px; padding-right: 10px; }
+  html[lang="en"] .navbar_bar:has([data-lang-ready]) .navbar_secondary { padding-left: 12px; padding-right: 12px; }
+  html[lang="en"] .lang-switch_link { min-width: 30px; padding-left: 4px; padding-right: 4px; }
+}
+@media (min-width: 992px) and (max-width: 1380px) { html[lang="en"] .navbar_actions:has([data-lang-ready]) .navbar_action:has(> [href*="temat=serwis"]) { display: none; } }
+@media (min-width: 992px) and (max-width: 1240px) { html[lang="en"] .navbar_actions:has([data-lang-ready]) .navbar_action[data-nav-cta] { display: none; } }
+@media (min-width: 992px) and (max-width: 1020px) { html[lang="en"] .navbar_bar:has([data-lang-ready]) .navbar_link { padding-left: 7px; padding-right: 7px; } }
